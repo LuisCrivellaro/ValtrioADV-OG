@@ -39,9 +39,9 @@ Cada módulo do menu abre uma tela na mesma página, com endereço próprio (`/s
 | Andamentos | Linha do tempo de movimentações com número CNJ fictício, eventos em destaque, prazos e aviso ao cliente em linguagem simples preparado pela IA. | Marcar como lido, concluir e aprovar o aviso para envio (simulado). |
 | Treinamento de IA | Agentes (atendimento, organização documental, produção, auditoria, andamentos), instruções versionadas, temas proibidos, exemplos e teste de resposta. | Testar uma pergunta de exemplo e ver a resposta; a regra de aprovação humana aparece travada. Publicar versão é simulado. |
 | Integrações | Categorias de integração com estado (conectada, pendente, com erro, futura). Os provedores aparecem como "a definir", porque essa escolha está pendente (CLAUDE.md, seção 12). | "Verificar conexão" simula uma checagem somente leitura, sem disparar operação. |
-| Configurações | Dados do escritório usados em documentos (com marcadores), usuários e papéis de exemplo, preferências por escritório (agenda, documentos-base, fuso) e log de auditoria. | As ações feitas nos outros módulos entram no log de auditoria desta tela durante a visita. |
+| Configurações | Dados do escritório usados em documentos (com marcadores), usuários fictícios com os papéis padrão, preferências por escritório (agenda, documentos-base, fuso) e log de auditoria. | As ações feitas nos outros módulos entram no log de auditoria desta tela durante a visita. |
 
-Os papéis de usuário mostrados em Configurações são **exemplos**: o modelo de papéis e permissões ainda é decisão pendente. O nome da assistente aparece só como "Assistente", porque o nome "Ana" também está pendente.
+Os papéis mostrados em Configurações seguem os papéis padrão decididos em [0004](decisoes/0004-papeis-e-permissoes.md); as pessoas e as permissões detalhadas são fictícias. O nome da assistente aparece só como "Assistente", porque o nome "Ana" também está pendente.
 
 ## Regras do produto que a demonstração respeita
 

@@ -2,12 +2,25 @@
   "name": "valtrio-adv",
   "private": true,
   "description": "Valtrio ADV — SaaS de operação jurídica para escritórios de advocacia.",
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "packageManager": "npm@11.19.1",
   "scripts": {
     "dev": "npm run dev -w @valtrio/site",
-    "build": "npm run build -w @valtrio/site",
+    "build": "turbo run build",
     "preview": "npm run preview -w @valtrio/site",
-    "check": "npm run check -w @valtrio/site"
+    "check": "turbo run check",
+    "test": "turbo run test",
+    "db:start": "npm run start -w @valtrio/db",
+    "db:stop": "npm run stop -w @valtrio/db",
+    "db:reset": "npm run reset -w @valtrio/db"
   },
-  "engines": { "node": ">=22.12" }
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14"
+  }
 }

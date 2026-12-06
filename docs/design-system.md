@@ -1,6 +1,6 @@
 # Design system da landing page
 
-Este documento descreve o visual da landing page do Valtrio ADV (`apps/site`). A identidade visual completa do produto, com tipografia definitiva e assinatura visual, ainda é uma [decisão pendente](../CLAUDE.md#12-decisões-pendentes). O que está aqui vale para a landing e serve de ponto de partida para o produto.
+Este documento descreve o visual da landing page do Valtrio ADV (`apps/site`). Para o produto, a assinatura visual (o carimbo) e o tema escuro já foram decididos ([decisão 0005](decisoes/0005-identidade-visual.md)); a tipografia definitiva ainda é uma [decisão pendente](../CLAUDE.md#12-decisões-pendentes). O que está aqui vale para a landing e serve de ponto de partida para o produto.
 
 ## Origem
 

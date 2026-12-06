@@ -4,7 +4,7 @@
 
 O Valtrio ADV é uma plataforma SaaS de operação jurídica para escritórios de advocacia. Ela reúne num só sistema o caminho inteiro de um caso: o primeiro contato do cliente, a contratação, a coleta de documentos, a produção da peça, a auditoria, o protocolo e o acompanhamento do processo. A inteligência artificial trabalha em cada etapa, mas toda decisão jurídica continua com um advogado.
 
-> **Status:** fase documental. Este repositório é a fonte oficial do Valtrio ADV e começa do zero. O produto ainda não tem código nem stack; existe apenas a landing page comercial em `apps/site`, com uma demonstração navegável do sistema em `/sistema` (o painel do Assessor e uma tela para cada módulo do menu). Veja [Status atual](#17-status-atual).
+> **Status:** decisões de base tomadas (Fase 1); a fundação (Fase 2) está em construção: regras e banco prontos e testados, telas a seguir. Este repositório é a fonte oficial do Valtrio ADV e começa do zero. O produto ainda não tem telas; existe apenas a landing page comercial em `apps/site`, com uma demonstração navegável do sistema em `/sistema` (o painel do Assessor e uma tela para cada módulo do menu). Veja [Status atual](#17-status-atual).
 
 ---
 
@@ -306,9 +306,9 @@ Proposta de ordem de construção. As fases e o conteúdo de cada uma ainda ser�
 
 | Fase | Foco | Entregas principais |
 |---|---|---|
-| 0 | Documentação | README, CLAUDE.md, decisões pendentes priorizadas. **(atual)** |
-| 1 | Decisões de base | Stack, hospedagem, modelo de multi-escritório, papéis, identidade visual. |
-| 2 | Fundação | Escritórios, usuários, autenticação, papéis e permissões, log de auditoria, configurações. |
+| 0 | Documentação | README, CLAUDE.md, decisões pendentes priorizadas. **(concluída)** |
+| 1 | Decisões de base | Stack, hospedagem, modelo de multi-escritório, papéis, identidade visual, provedor de IA. **(concluída em 06/12/2026, exceto a tipografia)** |
+| 2 | Fundação | Escritórios e filiais, usuários, autenticação, papéis e permissões, log de auditoria, configurações. **(próxima)** |
 | 3 | Núcleo do caso | Clientes, casos, fluxo de etapas, documentos com originais preservados, checklist e aprovações. |
 | 4 | Assessor | Painel do dia, prazos, indicadores. |
 | 5 | Atendimento | Conversas, mensagens prontas, canal de mensagens, agenda, contratação. |
@@ -332,17 +332,27 @@ Proposta de ordem de construção. As fases e o conteúdo de cada uma ainda ser�
 
 ## 16. Tecnologias
 
-**Nenhuma tecnologia está confirmada para o produto.** A landing page comercial (`apps/site`) usa Astro, Tailwind CSS v4 e TypeScript; essa escolha vale só para o site.
+Decididas em 06/12/2026 (detalhes e motivos em [`docs/decisoes/`](docs/decisoes/)):
 
-Como referência, a concepção anterior usava React, TypeScript, Tailwind CSS e shadcn/ui no frontend e Supabase como backend e banco de dados. Essas escolhas só serão mantidas se forem reavaliadas e registradas como decisão em [CLAUDE.md](CLAUDE.md#11-decisões-confirmadas).
+| Camada | Escolha |
+|---|---|
+| Linguagem | TypeScript em todo o produto |
+| Aplicação web | Next.js, com as funções de servidor como fronteira para IA, integrações e operações sensíveis |
+| Banco, login e arquivos | Supabase: PostgreSQL com isolamento por linha (RLS), autenticação e armazenamento privado |
+| Tarefas longas | Worker Node separado (IA, documentos, integrações) |
+| Hospedagem | Vercel e Supabase na região de São Paulo; worker em plataforma gerenciada de contêineres |
+| Ambientes | Local, homologação e produção |
+| IA | Anthropic (Claude), atrás de um adaptador; consumo incluído no plano, com cota por escritório |
+
+Para a interface e os testes (decisão [0007](docs/decisoes/0007-detalhes-tecnicos-da-fundacao.md)): Tailwind CSS v4 + shadcn/ui, Vitest e Playwright, Resend para e-mails, npm workspaces + Turborepo. Ainda em aberto: provedor do worker, domínio e tipografia. A landing page comercial (`apps/site`) usa Astro, Tailwind CSS v4 e TypeScript; essa escolha vale só para o site.
 
 Já está decidido o que **não** entra: n8n, e qualquer dependência ligada ao escritório que deu origem ao produto.
 
 ## 17. Status atual
 
-- **Fase:** documental (Fase 0).
-- **Código:** só a landing page comercial em `apps/site`, sem backend, e a demonstração do sistema em `/sistema`, com o painel do Assessor e uma tela navegável para cada módulo, tudo com dados fictícios. O produto ainda não tem código. O repositório anterior foi descontinuado e não é reaproveitado.
-- **Próximo passo:** tomar as decisões de base (Fase 1), listadas em [CLAUDE.md](CLAUDE.md#12-decisões-pendentes).
+- **Fase:** decisões de base concluídas (Fase 1); fundação (Fase 2) em construção, conforme [`docs/modulos/fundacao.md`](docs/modulos/fundacao.md).
+- **Código:** só a landing page comercial em `apps/site`, sem backend, e a demonstração do sistema em `/sistema`, com o painel do Assessor e uma tela navegável para cada módulo, tudo com dados fictícios. Do produto, já existem as regras de negócio da fundação (`packages/dominio`) e o banco com isolamento entre escritórios (`packages/db`), ambos com testes; ainda não há telas. O repositório anterior foi descontinuado e não é reaproveitado.
+- **Próximo passo:** criar `apps/web` (Next.js) com login, segundo fator e as telas de Configurações sobre o banco já pronto. Decisões ainda abertas em [CLAUDE.md](CLAUDE.md#12-decisões-pendentes).
 
 ## 18. Origem do projeto
 
