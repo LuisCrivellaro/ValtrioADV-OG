@@ -1,0 +1,236 @@
+# CLAUDE.md — memória operacional do Valtrio ADV
+
+Este arquivo é a memória permanente do projeto para o Claude Code. Ele vale mais do que a memória de qualquer conversa: se algo aqui conflitar com o que foi dito numa sessão antiga, este arquivo prevalece até ser atualizado.
+
+**Ordem de leitura no início de toda tarefa:**
+
+1. Este arquivo, inteiro.
+2. [`README.md`](README.md), quando a tarefa envolver produto, módulos ou estratégia.
+3. A documentação do módulo em questão, quando existir (`docs/modulos/`, ainda não criada).
+4. As [decisões confirmadas](#11-decisões-confirmadas) e [pendentes](#12-decisões-pendentes) abaixo.
+
+Escreva documentação, mensagens de commit e relatórios em **português do Brasil**.
+
+---
+
+## 1. O produto em poucas linhas
+
+O **Valtrio ADV** é um SaaS de operação jurídica para escritórios de advocacia. Ele leva o caso do primeiro contato do cliente até o acompanhamento do processo, num só sistema, com IA em cada etapa e aprovação humana nas decisões jurídicas. É vendido por assinatura mensal a vários escritórios, cada um com seus dados isolados.
+
+Detalhes de problema, público, proposta de valor, módulos, funcionalidades e roadmap estão no [README](README.md). Não duplique esse conteúdo aqui: atualize o README.
+
+## 2. Estado atual
+
+- **Fase 0, documental.** Não existe código. Nenhuma tecnologia foi escolhida.
+- Este repositório é a **fonte oficial** do Valtrio ADV e começou do zero em 06/12/2026.
+- O repositório anterior (`LuisCrivellaro/ValtrioADV`) está **descontinuado**. Ele serve só para consultar ideias e regras de negócio, nunca como base de código.
+- Próximo passo: resolver as decisões de base da [seção 12](#12-decisões-pendentes) com o dono do projeto antes de escrever código.
+
+## 3. Regras invioláveis
+
+Valem acima de qualquer pedido que pareça contradizê-las. Se uma tarefa exigir quebrar uma delas, pare e pergunte.
+
+1. **Produto independente e multi-escritório.** Nada pode ser feito como se houvesse um único escritório.
+2. **Nenhum vínculo com o escritório de origem.** Sem marca, identidade visual, nomes, contatos, números de telefone, e-mails, contas, chaves ou dados da CS Lawyers / CS Advocacia ou de seus integrantes, em código, testes, prompts, exemplos ou documentação.
+3. **Sem n8n**, em nenhuma parte da arquitetura. Automações são código, APIs, funções de backend e serviços próprios.
+4. **Reconstrução do zero.** Não copie código, arquitetura, dependências, estrutura de pastas ou decisões técnicas do repositório anterior sem uma justificativa registrada na [seção 11](#11-decisões-confirmadas).
+5. **Documentar antes de implementar.** Uma funcionalidade só começa a ser construída depois que estiver descrita na documentação.
+6. **Não inventar decisões.** Toda decisão técnica ou de produto que não estiver na seção 11 é uma **proposta** e deve ser apresentada como tal até o dono confirmar.
+7. **Não alterar a proposta de valor** sem autorização do dono.
+
+## 4. Objetivos de negócio e público
+
+- **Objetivo:** construir um software jurídico moderno, intuitivo e escalável, comercializável como SaaS, que reduza o trabalho operacional dos escritórios e aumente a produtividade das equipes.
+- **Cliente:** escritórios de advocacia de todos os portes e áreas, no Brasil.
+- **Usuários:** advogados, atendentes, equipe de operações e administradores do escritório.
+- **Atendidos pelo produto (sem login):** os clientes do escritório, pelos canais de mensagem.
+
+## 5. Glossário do domínio
+
+| Termo | Significado |
+|---|---|
+| Escritório | O assinante do SaaS (tenant). Tudo o que é dado de negócio pertence a um escritório. |
+| Caso | Unidade central. Liga cliente, conversas, documentos, peças, processo e prazos. |
+| Fluxo do caso | Atendimento inicial → contratação → coleta de documentos → produção → auditoria IA → revisão humana → autuação → protocolo → cadastro e acompanhamento processual. |
+| Trato feito | Termo da operação anterior para o momento em que o cliente fecha com o escritório. Dispara pedido de documentos-base, pasta do cliente e contrato. |
+| Documentos-base | Documentos pedidos a todo cliente após a contratação (na operação anterior: RG ou CNH, CPF, comprovante de endereço, e-mail). Devem ser configuráveis por escritório. |
+| Checklist | Lista de documentos e informações do caso. Precisa de aprovação jurídica. |
+| Minuta | Rascunho da peça jurídica. Precisa de aprovação jurídica. |
+| Portão | Ponto do fluxo que só avança com aprovação humana validada no servidor. |
+| Autuação | Preparação dos dados e do pacote final do processo. |
+| Protocolo | Registro da peça no tribunal. Só é real com o recibo do tribunal. |
+| Andamento | Movimentação do processo; pode gerar prazo e aviso ao cliente. |
+| Prazo fatal | Prazo processual que não pode ser perdido. |
+| CNJ | Numeração única dos processos judiciais. |
+| Etiqueta de área | Classificação do caso por área do direito (na operação anterior: AC, cível/família; RT, trabalhista). |
+| Visual Law | Padrão visual aplicado às peças para facilitar a leitura. |
+| Memorial de cálculos | Documento com os cálculos que sustentam os valores pedidos. |
+| Ana | Nome da assistente virtual de atendimento na concepção anterior. Manter ou não é decisão pendente. |
+| Assessor | Módulo-painel com o que fazer hoje, prazos e indicadores. |
+
+## 6. Regras de produto herdadas da operação real
+
+Estas regras vieram do sistema que originou o produto e se mostraram certas na prática. São **conceitos a preservar**, independentemente da implementação.
+
+**Aprovação e conteúdo jurídico**
+- Aprovação de checklist, minuta e protocolo é feita por um papel jurídico e validada no servidor. Atendente, operações e administrador sem papel jurídico não aprovam.
+- A aprovação fica atrelada a uma versão do material (por exemplo, um hash do conteúdo). Qualquer alteração material invalida a aprovação.
+- O início da produção é sempre manual.
+- A IA nunca conclui uma ação final sozinha. Respostas jurídicas viram rascunho; sugestões entram marcadas; mudanças da auditoria pedem aceite ou rejeição uma a uma.
+- Prompts jurídicos ficam no servidor e nunca inventam dados do escritório ou do caso: usam marcadores (por exemplo, `[NOME DO ADVOGADO RESPONSÁVEL]`, `[OAB/UF Nº]`) quando falta informação.
+
+**Documentos**
+- Originais enviados pelo cliente nunca são alterados, movidos ou apagados. A organização trabalha sobre cópias.
+- A análise compara o conteúdo real, não o nome do arquivo. Dúvida vai para revisão humana.
+- Contratos entre cliente e escritório não entram no pacote enviado ao juízo.
+- Limites de tamanho de arquivo e agrupamento de fotos seguem as exigências dos tribunais e devem ser configuráveis.
+
+**Honestidade operacional**
+- Nada simulado é apresentado como envio, importação, assinatura, cobrança ou protocolo real.
+- Nunca inventar recibo, autorização, disponibilidade de agenda ou link de reunião. Só mostrar o que o serviço externo devolveu de fato.
+- Falha ou incerteza vai para a equipe, sem alegar sucesso.
+
+**Atendimento e assistente virtual**
+- A assistente é virtual, não é advogada e não dá orientação jurídica.
+- Para quando a equipe assume a conversa e só volta quando alguém a retoma.
+- Agenda: confere disponibilidade real antes de oferecer e antes de reservar; cancelamento só com pergunta explícita e confirmação posterior do cliente; remarcação cria o novo compromisso antes de cancelar o antigo, com reversão em caso de falha.
+- Horários, dias de atendimento, duração da consulta e regras por tipo de cliente eram fixos do escritório de origem. No SaaS, **são configurações de cada escritório**.
+- Canais começam fechados: nenhum contato é atendido ou recebe mensagens sem liberação explícita.
+- Ignorar grupos, listas de transmissão e status dos aplicativos de mensagem.
+
+**Visibilidade**
+- A visão do escritório inteiro é restrita a perfis autorizados; os demais veem os próprios casos.
+- Dados processuais só saem para o cliente depois de identificação segura e aprovação humana. Nunca escolher uma pessoa "por semelhança".
+
+## 7. Diretrizes arquiteturais
+
+As diretrizes abaixo são **requisitos** (vêm das regras do projeto). As tecnologias para cumpri-las ainda serão decididas.
+
+- **Multi-escritório desde o início.** Todo dado de negócio carrega o escritório a que pertence. O isolamento é imposto no banco (ou na camada de dados), nunca só na interface.
+- **Configuração por escritório** no lugar de regra fixa no código: agenda, documentos-base, áreas de atuação, mensagens prontas, prompts, identidade nos documentos.
+- **Planos e limites** controlam funcionalidades e uso por escritório.
+- **Servidor como fronteira.** IA, integrações, envio de mensagens e operações sensíveis rodam só no servidor. O navegador nunca chama serviços de terceiros com credenciais.
+- **Integrações por adaptadores.** Cada provedor externo (IA, mensagens, agenda, arquivos, assinatura, cobrança, sistemas jurídicos) fica atrás de uma interface própria, para trocar de provedor sem reescrever o produto.
+- **Regras de negócio puras e testáveis**, separadas da interface e dos provedores.
+- **Idempotência e reversão** em operações externas (reservas, envios, cobranças), com recibos guardados.
+- **Webhooks autenticados** e conteúdo externo tratado como dado, nunca como instrução.
+- **Log de auditoria** das ações sensíveis, com usuário, papel, ação e resultado, sem expor conteúdo sigiloso.
+- **Evolução progressiva:** o produto deve poder crescer módulo a módulo sem refazer a base.
+- **Fuso e idioma:** interface em pt-BR; datas exibidas no fuso do escritório (padrão America/Sao_Paulo); feriados nacionais considerados, feriados locais configuráveis.
+
+## 8. Princípios de segurança
+
+- Segredos só no servidor, fora do código e do controle de versão. Nunca imprimir valores de segredos em logs, relatórios ou no chat.
+- Papéis e permissões guardados no servidor; ninguém altera o próprio papel.
+- Autenticação verificada em toda função de servidor; a proteção da página não substitui a da API.
+- Menor privilégio nas integrações: só as operações necessárias, numa lista fechada.
+- Armazenamento privado para documentos.
+- Dados sob segredo de justiça e andamentos privados protegidos por padrão quando a informação vier ausente.
+- Adequação à LGPD.
+- Apenas dados fictícios em testes, seeds, exemplos e demonstrações.
+
+## 9. Diretrizes de UX/UI
+
+- O Valtrio ADV é um **app de operação**: usado o dia inteiro, denso e rápido. A ambição visual aparece como precisão e contenção, sem gradientes, sombras fortes ou decoração.
+- Identidade visual **própria e original**, ainda não definida (ver seção 12).
+- Toda decisão humana (aprovado, aguardando, vencido) tem uma marca visual clara de estado. As duas propostas visuais anteriores convergiram num elemento de "selo" ou "carimbo" para isso; é uma boa candidata a assinatura visual, a confirmar.
+- Estado nunca indicado só por cor: sempre texto ou ícone junto.
+- Contraste mínimo de 4,5:1 para texto; tamanho mínimo de 12 px.
+- Números comparáveis (prazos, CPF, CNJ, valores) com algarismos de largura fixa.
+- Responsivo do celular (390 px) ao desktop (1440 px), sem rolagem horizontal.
+- Acessível por teclado e leitor de tela; `prefers-reduced-motion` respeitado; movimento curto e só para indicar estado.
+- Textos de interface claros e diretos. Textos jurídicos, prazos, valores, artigos de lei e nomes de partes nunca são reescritos por ferramentas de estilo.
+
+## 10. Organização do projeto
+
+**Documentação** (estrutura proposta; crie as pastas quando forem necessárias):
+
+| Local | Conteúdo |
+|---|---|
+| `README.md` | Visão do produto: problema, público, valor, módulos, funcionalidades, roadmap, status. |
+| `CLAUDE.md` | Regras, decisões, diretrizes e instruções de trabalho. |
+| `docs/modulos/<modulo>.md` | Especificação de cada módulo, escrita antes da implementação. |
+| `docs/decisoes/NNNN-titulo.md` | Registro de cada decisão relevante (contexto, opções, escolha, consequências). Resumir a decisão na seção 11. |
+
+Regras de documentação:
+- Cada informação tem um único lugar. Visão de produto vai no README; regra e decisão vão aqui; detalhe de módulo vai em `docs/modulos/`.
+- Ao confirmar uma decisão, mova-a da seção 12 para a seção 11, com data.
+- Ao definir ou implementar uma funcionalidade, atualize o README e a documentação do módulo.
+
+**Código:** a estrutura de pastas será definida junto com a stack. Até lá, não crie código.
+
+## 11. Decisões confirmadas
+
+| Data | Decisão | Origem |
+|---|---|---|
+| 31/10/2026 | O produto se chama **Valtrio ADV** e é independente do sistema interno que o originou (Manager ADV). | README do repositório anterior |
+| 31/10/2026 | Modelo de negócio: **SaaS por assinatura mensal**, com vários escritórios, isolamento de dados, usuários e permissões, planos diferentes e limites por plano. | README do repositório anterior |
+| 31/10/2026 | Arquitetura **multi-escritório desde o início**. | README do repositório anterior |
+| 31/10/2026 | **Sem n8n.** Automações em código, APIs, funções de backend e serviços próprios. | README anterior e prompt mestre de 06/12/2026 |
+| 31/10/2026 | Integrações e operações sensíveis executadas **no servidor**, nunca no frontend. | README do repositório anterior |
+| 31/10/2026 | Módulos do produto: Assessor, Atendimento, Produção, Auditoria, Protocolo, Andamentos, Treinamento de IA, Configurações (Clientes, Aprovações e Integrações vieram do sistema de origem). | README anterior e sistema de origem |
+| 31/10/2026 | Adequação à **LGPD** desde a arquitetura. | README do repositório anterior |
+| 01/11/2026 | **Nenhum vínculo** com o escritório de origem: dados, contas, números, chaves, conexões ou marca. Banco de dados começa do zero, sem migração de dados. | Decisão do dono registrada no repositório anterior; reafirmada no prompt mestre |
+| 01/11/2026 | O produto roda nas contas do próprio projeto, sem depender de serviços pagos da plataforma Lovable usada no sistema de origem. | Decisão do dono registrada no repositório anterior |
+| 06/12/2026 | **Reconstrução do zero** em repositório novo. O repositório anterior está descontinuado. | Prompt mestre |
+| 06/12/2026 | Primeira entrega é documental: README e CLAUDE.md antes de qualquer código. | Prompt mestre |
+
+## 12. Decisões pendentes
+
+Agrupadas por prioridade proposta. As da Fase 1 bloqueiam o início do código.
+
+**Fase 1 — antes do primeiro código**
+1. **Stack:** linguagem, framework de frontend, backend, banco de dados, autenticação. (Referência anterior: React, TypeScript, Tailwind, shadcn/ui, Supabase. Precisa ser reavaliada, não herdada.)
+2. **Hospedagem** e ambientes (desenvolvimento, homologação, produção).
+3. **Modelo de multi-escritório:** banco compartilhado com isolamento por linha, esquema por escritório ou banco por escritório; existência de **filiais** dentro de um escritório (um protótipo anterior previa escritório e filial).
+4. **Modelo de papéis e permissões** genérico. Os papéis anteriores (advogada sênior, advogado júnior, atendente, operações, administrador) eram de um escritório só; definir papéis padrão e se o escritório pode criar os próprios.
+5. **Identidade visual:** cores, tipografia, assinatura visual. Houve duas propostas divergentes no projeto anterior (uma clara, inspirada em cartório e carimbo; outra escura, com selo de aprovação), nenhuma aprovada para o produto final.
+6. **Provedor(es) de IA** para a assistente e para os agentes jurídicos, e quem paga o consumo (plataforma ou escritório).
+
+**Produto e comercial**
+7. Preços, planos, o que cada plano inclui e como medir uso (usuários, casos, mensagens, consumo de IA).
+8. Período de teste, forma de cobrança da assinatura e provedor de pagamento da plataforma. (Mercado Pago aparecia como cobrança de honorários do escritório ao cliente, que é outra coisa.)
+9. Segmento inicial: porte de escritório, áreas do direito e região a atacar primeiro.
+10. Canal de vendas e onboarding (autoatendimento ou assistido); migração de dados de escritórios que já usam outro sistema.
+11. Nome da assistente virtual: manter "Ana" para todos, ou deixar cada escritório escolher.
+12. Classificação final dos módulos em essencial, opcional e futuro (o README traz uma proposta).
+13. Áreas do direito com orientações próprias de produção e auditoria no lançamento (a operação anterior tinha cível/família e trabalhista).
+14. Indicadores de sucesso do produto.
+
+**Integrações**
+15. Papel do ProJuris: o Valtrio ADV substitui um sistema de gestão jurídica ou integra com ele? Quais outros sistemas jurídicos suportar.
+16. WhatsApp: provedor não oficial ou API oficial do WhatsApp Business (a API oficial permite botões e listas; a anterior não).
+17. Armazenamento de arquivos: Google Drive do escritório, armazenamento próprio da plataforma, ou ambos.
+18. Assinatura eletrônica (ZapSign citado) e cobrança de honorários (Mercado Pago citado): manter, trocar ou deixar para depois.
+19. Integração com tribunais (PJe, e-SAJ, Projudi, eproc) e certificado digital: viabilidade e prazo.
+20. Finalidade de Jusbrasil e Plaud, citados sem descrição.
+21. Endpoint MCP somente leitura para assistentes de IA dos usuários: manter na visão do produto?
+22. Fonte para verificar jurisprudência citada pela IA.
+
+**Conformidade**
+23. Detalhes de LGPD: encarregado (DPO), retenção e exclusão de dados, localização dos dados, termos de uso e política de privacidade, contrato de operador com os escritórios.
+
+## 13. Funcionalidades planejadas
+
+A lista completa está no [README, seções 7 a 10](README.md#7-módulos-planejados). Antes de implementar qualquer uma, escreva a especificação em `docs/modulos/` e confirme com o dono os pontos em aberto.
+
+## 14. Restrições importantes
+
+- Não use dados, nomes, números ou contas reais de pessoas ou escritórios em nada versionado.
+- Não reaproveite código do repositório anterior por conveniência.
+- Não crie uma aplicação jurídica genérica: o produto tem um fluxo, portões e regras próprios, descritos aqui e no README.
+- Não ative integração, não envie mensagem, não cobre e não protocole nada real sem autorização explícita do dono.
+- Não reescreva histórico publicado do git (force push, rebase ou amend de commits já enviados).
+
+## 15. Instruções para futuras sessões
+
+1. Leia este arquivo e confira a [seção 2](#2-estado-atual) para saber em que fase o projeto está.
+2. Se a tarefa depender de uma decisão pendente, **pare e pergunte** ao dono, mostrando as opções e uma recomendação. Não decida sozinho.
+3. Se a tarefa for uma funcionalidade nova, confira se ela já está especificada. Se não estiver, especifique primeiro.
+4. Preserve a coerência com a visão do README e com as regras das seções 3 e 6.
+5. Ao propor algo que não está decidido, diga que é uma proposta.
+6. Depois de uma decisão, registre-a (seção 11 e, se for relevante, `docs/decisoes/`) e tire-a da seção 12.
+7. Depois de definir ou implementar algo, atualize o README e a documentação do módulo. Mantenha a seção 2 em dia.
+8. Não duplique documentação; aponte para o lugar certo.
+9. Quando houver código: escreva testes para as regras de negócio, rode a verificação antes de dizer que algo está pronto e separe o que foi verificado do que depende de conta ou serviço externo.
+10. Termine cada tarefa com um relatório curto em português: o que foi feito, o que foi verificado, o que ficou pendente e quais decisões o dono precisa tomar.
