@@ -1,0 +1,101 @@
+---
+/**
+ * Protocolo: só peças aprovadas; conferência final, autuação, registro e confirmação do advogado.
+ * Sem o recibo real do tribunal, nada aparece como protocolado.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import ModuleHead from './ModuleHead.astro';
+import { protocolQueue, protocolChecks, autuacao } from '@/content/sistema-modulos';
+import { team } from '@/content/sistema';
+
+const steps = ['Conferência final', 'Dados de autuação', 'Registro', 'Confirmação do advogado'];
+---
+
+<section class="sx-view" data-view="protocolo" data-search-hint="Buscar peça pronta para protocolo…" aria-labelledby="sx-protocolo-title" hidden>
+  <ModuleHead id="protocolo" icon="Stamp" title="Protocolo" lead="Só entram peças aprovadas. A conferência é feita em etapas e o protocolo só vale com o recibo do tribunal.">
+    <span class="sx-pill-stat"><b class="tabular">{protocolQueue.length}</b> prontas para protocolo</span>
+  </ModuleHead>
+
+  <div class="sx-protocol">
+    <section class="sx-panel" aria-label="Peças aprovadas" data-enter style="--d:120">
+      <h2 class="sx-h2">Peças aprovadas</h2>
+      <ul class="mt-4 grid gap-2.5" role="list">
+        {protocolQueue.map((q, i) => (
+          <li style={`--k:${i}`} class="sx-q-item" data-q={`${q.code} ${q.client} ${q.title}`.toLowerCase()}>
+            <span class="flex items-center justify-between gap-2">
+              <span class="text-[12px] text-muted tabular">{q.code}</span>
+              <span class:list={['sx-flag', q.fatal && 'is-alert']}><Icon name="Clock3" size={11} />{q.due}{q.fatal && ' · fatal'}</span>
+            </span>
+            <span class="mt-1 block text-[14px] font-medium">{q.title}</span>
+            <span class="mt-1 flex items-center gap-2 text-[12px] text-muted">
+              <span class="sx-version tabular">{q.version} aprovada</span>{q.client} · {team[q.who]}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p class="sx-rule mt-4"><Icon name="LockKeyhole" size={14} />Peça sem aprovação válida não aparece aqui.</p>
+    </section>
+
+    <section class="sx-panel" aria-labelledby="sx-prot-flow" data-enter style="--d:200">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="sx-prot-flow" class="sx-h2">{protocolQueue[0]!.code} · {protocolQueue[0]!.title}</h2>
+        <span class="sx-status-badge" data-prot-badge><Icon name="Hourglass" size={13} /><span data-prot-label>Em conferência</span></span>
+      </div>
+
+      <div class="sx-stepper-wrap mt-5" data-stepper style="--p:0">
+      <span class="sx-stepper-track" aria-hidden="true"><i></i></span>
+      <ol class="sx-stepper">
+        {steps.map((s, i) => (
+          <li class:list={[i === 0 && 'is-current']} data-step-i={i}>
+            <span class="sx-stepper-dot"><span class="tabular">{i + 1}</span><Icon name="Check" size={14} /></span>
+            <span class="sx-stepper-label">{s}</span>
+          </li>
+        ))}
+      </ol>
+      </div>
+
+      <div class="mt-6" data-prot-panes>
+        <div data-pane="0">
+          <ul class="sx-checks" role="list">
+            {protocolChecks.map((c, i) => (
+              <li class="sx-check is-ok" style={`--k:${i}`}><Icon name="CircleCheck" size={15} /><span class="flex-1">{c}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div data-pane="1" hidden>
+          <dl class="sx-fields sx-fields--wide">
+            {autuacao.map((a) => (
+              <div><dt>{a.label}</dt><dd class:list={[a.value.startsWith('[') && 'sx-ph-text']}>{a.value}</dd></div>
+            ))}
+          </dl>
+          <p class="mt-3 text-[12px] text-muted">Os dados entre colchetes ficam para a equipe completar. A IA não inventa o que falta.</p>
+        </div>
+        <div data-pane="2" hidden>
+          <p class="text-[14px] leading-[1.55]">O registro é feito pela equipe no sistema do tribunal. A integração direta com tribunais é futura.</p>
+          <ul class="sx-checks mt-3" role="list">
+            <li class="sx-check is-ok"><Icon name="CircleCheck" size={15} /><span class="flex-1">Pacote final baixado para envio</span></li>
+            <li class="sx-check is-review"><Icon name="CircleAlert" size={15} /><span class="flex-1">Número do recibo: preenchido só com o recibo real</span></li>
+          </ul>
+        </div>
+        <div data-pane="3" hidden>
+          <p class="text-[14px] leading-[1.55]">Confirmação em dois passos, por um advogado. A confirmação registra a decisão, mas o protocolo só conta como feito quando o recibo do tribunal chegar.</p>
+        </div>
+        <div data-pane="4" hidden class="sx-waiting">
+          <span class="sx-waiting-icon" aria-hidden="true"><Icon name="Hourglass" size={22} /></span>
+          <div>
+            <p class="text-[15px] font-medium">Aguardando o recibo do tribunal</p>
+            <p class="mt-1 text-[13px] leading-[1.5] text-muted">Na demonstração não há tribunal conectado, então o recibo nunca chega e o protocolo não aparece como concluído. É assim que o produto se comporta: sem recibo, sem sucesso.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+        <button type="button" class="btn sx-btn-accent h-10 min-h-10 px-4 text-[14px]" data-prot-next>
+          <span data-prot-next-label>Conferência ok, seguir</span><Icon name="ArrowRight" size={15} />
+        </button>
+        <button type="button" class="sx-btn-soft" data-prot-back hidden><Icon name="Undo2" size={14} />Voltar</button>
+        <p class="text-[12px] text-muted" data-prot-hint aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+</section>

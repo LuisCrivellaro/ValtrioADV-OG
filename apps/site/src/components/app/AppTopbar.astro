@@ -1,6 +1,6 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
-import { team } from '@/content/sistema';
+import { team, office, navModules, navConfig } from '@/content/sistema';
 ---
 
 <div class="sx-demo-strip" role="note">
@@ -23,7 +23,11 @@ import { team } from '@/content/sistema';
 
   <div class="hidden min-w-0 sm:block">
     <p class="flex items-center gap-1.5 text-[12px] text-muted">
-      <Icon name="LayoutDashboard" size={13} />Assessor<Icon name="ChevronRight" size={12} />Visão do dia
+      <span>{office.name}</span><Icon name="ChevronRight" size={12} />
+      {[...navModules, ...navConfig].map((m) => (
+        <span class="inline-flex" data-crumb-icon={m.id} hidden={m.id !== 'assessor'}><Icon name={m.icon} size={13} /></span>
+      ))}
+      <span class="font-medium text-ink" data-crumb>Assessor</span>
     </p>
   </div>
 

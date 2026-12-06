@@ -1,0 +1,83 @@
+---
+/**
+ * Treinamento de IA: instruções versionadas por agente, temas proibidos e teste de respostas.
+ * A regra de aprovação humana aparece travada: não pode ser desligada.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import ModuleHead from './ModuleHead.astro';
+import { agents } from '@/content/sistema-modulos';
+---
+
+<section class="sx-view" data-view="treinamento" data-search-hint="Buscar agente…" aria-labelledby="sx-treinamento-title" hidden>
+  <ModuleHead id="treinamento" icon="Sparkles" title="Treinamento de IA" lead="Instruções, temas proibidos e testes de cada agente, com versões. Nada é publicado sem teste.">
+    <button type="button" class="btn sx-btn-accent h-10 min-h-10 px-4 text-[14px]" data-publish><Icon name="BadgeCheck" size={16} />Publicar versão</button>
+  </ModuleHead>
+
+  <div class="sx-train">
+    <nav class="sx-panel sx-agent-nav" aria-label="Agentes" data-enter style="--d:120">
+      <ul class="grid gap-1" role="list">
+        {agents.map((a, i) => (
+          <li style={`--k:${i}`} data-q={a.name.toLowerCase()}>
+            <button type="button" class="sx-agent-btn" aria-pressed={i === 0 ? 'true' : 'false'} data-agent={a.id}>
+              <span class="sx-agent-icon" aria-hidden="true"><Icon name={a.icon} size={16} /></span>
+              <span class="min-w-0 flex-1 truncate text-left">{a.name}</span>
+              <span class="sx-version tabular">{a.version}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    {agents.map((a, i) => (
+      <div class="sx-agent" data-agent-pane={a.id} hidden={i !== 0}>
+        <section class="sx-panel" aria-label={`Instruções: ${a.name}`}>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="sx-h2">{a.name}</h2>
+            <span class="sx-status-badge is-ok"><Icon name="CircleCheck" size={13} />{a.version} publicada</span>
+          </div>
+          <h3 class="sx-h3 mt-4"><Icon name="ScrollText" size={14} />Instruções</h3>
+          <ol class="sx-instructions mt-2">
+            {a.instructions.map((t, ti) => <li style={`--k:${ti}`}>{t}</li>)}
+          </ol>
+          <h3 class="sx-h3 mt-5"><Icon name="CircleOff" size={14} />Temas que o agente não trata</h3>
+          <ul class="mt-2 flex flex-wrap gap-1.5" role="list">
+            {a.forbidden.map((f) => <li class="sx-forbidden"><Icon name="X" size={12} />{f}</li>)}
+          </ul>
+          <div class="sx-locked mt-5">
+            <span class="sx-switch is-on is-locked" aria-hidden="true"><i></i></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-[14px] font-medium">Aprovação humana obrigatória</p>
+              <p class="text-[12px] text-muted">Travada. Nenhuma versão consegue desligar esta regra.</p>
+            </div>
+            <Icon name="LockKeyhole" size={16} class="text-muted" />
+          </div>
+        </section>
+
+        <section class="sx-panel" aria-label={`Teste de respostas: ${a.name}`}>
+          <h3 class="sx-h2 flex items-center gap-2"><Icon name="FlaskConical" size={16} />Testar respostas</h3>
+          <p class="mt-1 text-[13px] text-muted">Escolha uma pergunta de exemplo e veja como esta versão responde.</p>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {a.tests.map((t, ti) => (
+              <button type="button" class="sx-tpl" data-test={ti}>{t.q}</button>
+            ))}
+          </div>
+          <div class="sx-test-out mt-4" data-test-out aria-live="polite">
+            <p class="text-[13px] text-muted">A resposta aparece aqui.</p>
+          </div>
+          <script type="application/json" data-tests set:html={JSON.stringify(a.tests)} />
+
+          <h3 class="sx-h3 mt-6"><Icon name="History" size={14} />Versões</h3>
+          <ul class="mt-2 grid gap-1.5" role="list">
+            {a.versions.map((v) => (
+              <li class="sx-doc-row">
+                <span class="sx-version tabular">{v.v}</span>
+                <span class="flex-1 text-[13px]">{v.when} · {v.who}</span>
+                <span class:list={['text-[12px]', v.status === 'Publicada' ? 'text-accent-ink font-medium' : 'text-muted']}>{v.status}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    ))}
+  </div>
+</section>

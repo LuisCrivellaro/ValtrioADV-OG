@@ -1,0 +1,60 @@
+---
+/**
+ * Integrações: estado de cada serviço externo do escritório.
+ * Os provedores aparecem como "a definir": a escolha é decisão pendente (CLAUDE.md, seção 12).
+ * "Verificar conexão" simula uma checagem somente leitura, sem disparar operação.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import ModuleHead from './ModuleHead.astro';
+import { integrations, type IntegrationStatus } from '@/content/sistema-modulos';
+
+const st: Record<IntegrationStatus, { label: string; icon: string }> = {
+  ok: { label: 'Conectada', icon: 'CircleCheck' },
+  pending: { label: 'Pendente', icon: 'Hourglass' },
+  error: { label: 'Com erro', icon: 'TriangleAlert' },
+  off: { label: 'Não conectada', icon: 'CircleOff' },
+  future: { label: 'Futura', icon: 'Clock3' },
+};
+const rules = [
+  'Tudo roda no servidor. O navegador nunca usa credenciais de terceiros.',
+  'Cada integração pode só as operações de uma lista fechada.',
+  'A verificação de conexão não tem efeito colateral.',
+  'Webhooks são validados antes de qualquer cobrança, assinatura ou mensagem.',
+  'Nenhum evento externo libera uma etapa jurídica sozinho.',
+];
+---
+
+<section class="sx-view" data-view="integracoes" data-search-hint="Buscar integração…" aria-labelledby="sx-integracoes-title" hidden>
+  <ModuleHead id="integracoes" icon="Plug" title="Integrações" lead="Conexão e estado de cada serviço externo do escritório. Cada provedor fica atrás de um adaptador, para poder ser trocado.">
+    <button type="button" class="sx-btn-soft" data-check-all><Icon name="RefreshCw" size={14} />Verificar todas</button>
+  </ModuleHead>
+
+  <ul class="sx-int-grid" role="list">
+    {integrations.map((it, i) => (
+      <li class={`sx-int is-${it.status}`} style={`--d:${120 + i * 50}`} data-enter data-int={it.id} data-status={it.status} data-q={`${it.label} ${it.use}`.toLowerCase()}>
+        <div class="flex items-start gap-3">
+          <span class="sx-int-icon" aria-hidden="true"><Icon name={it.icon} size={18} /></span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[15px] font-medium">{it.label}</p>
+            <p class="text-[12px] text-muted">Provedor a definir</p>
+          </div>
+          <span class="sx-int-status"><Icon name={st[it.status].icon} size={13} />{st[it.status].label}</span>
+        </div>
+        <p class="mt-3 text-[13px] leading-[1.5] text-ink-2">{it.use}</p>
+        <p class="mt-1 text-[12px] text-muted" data-int-detail>{it.detail}</p>
+        <div class="mt-4 flex items-center gap-2">
+          <button type="button" class="sx-btn-soft" data-int-check disabled={it.status === 'future'}>
+            <Icon name="RefreshCw" size={14} /><span>Verificar conexão</span>
+          </button>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <section class="sx-panel mt-5" aria-labelledby="sx-int-rules" data-enter style="--d:560">
+    <h2 id="sx-int-rules" class="sx-h2 flex items-center gap-2"><Icon name="ShieldCheck" size={16} class="text-accent" />Regras de toda integração</h2>
+    <ul class="mt-3 grid gap-2 md:grid-cols-2" role="list">
+      {rules.map((r) => <li class="sx-check is-ok"><Icon name="CircleCheck" size={15} /><span class="flex-1">{r}</span></li>)}
+    </ul>
+  </section>
+</section>

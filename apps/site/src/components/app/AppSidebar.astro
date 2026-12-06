@@ -24,13 +24,13 @@ import { navModules, navConfig, office } from '@/content/sistema';
   </button>
 
   <nav class="relative mt-5 flex-1" aria-label="Módulos">
+    <span class="sx-nav-pill" aria-hidden="true" data-nav-pill></span>
     <p class="sx-side-label">Operação</p>
     <ul class="sx-nav" role="list" data-nav>
-      <span class="sx-nav-pill" aria-hidden="true" data-nav-pill></span>
       {navModules.map((m, i) => (
         <li style={`--d:${i * 40 + 120}`} data-enter>
-          <button
-            type="button"
+          <a
+            href={`#${m.id}`}
             class="sx-nav-item"
             aria-current={m.id === 'assessor' ? 'page' : undefined}
             data-module={m.id}
@@ -38,19 +38,19 @@ import { navModules, navConfig, office } from '@/content/sistema';
           >
             <Icon name={m.icon} size={17} />
             <span class="flex-1 text-left">{m.label}</span>
-            {m.count !== undefined && <span class="sx-nav-count tabular">{m.count}</span>}
-          </button>
+            {m.count !== undefined && <span class="sx-nav-count tabular" data-nav-count={m.id}>{m.count}</span>}
+          </a>
         </li>
       ))}
     </ul>
     <p class="sx-side-label mt-5">Ajustes</p>
-    <ul class="sx-nav" role="list">
+    <ul class="sx-nav" role="list" data-nav>
       {navConfig.map((m, i) => (
         <li style={`--d:${(navModules.length + i) * 40 + 120}`} data-enter>
-          <button type="button" class="sx-nav-item" data-module={m.id} data-label={m.label}>
+          <a href={`#${m.id}`} class="sx-nav-item" data-module={m.id} data-label={m.label}>
             <Icon name={m.icon} size={17} />
             <span class="flex-1 text-left">{m.label}</span>
-          </button>
+          </a>
         </li>
       ))}
     </ul>

@@ -1,0 +1,110 @@
+---
+/**
+ * Produção: checklist com aprovação jurídica, pastas por estágio sobre cópias e minuta como rascunho.
+ * O início da produção é sempre manual e só libera depois da checklist aprovada.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import ModuleHead from './ModuleHead.astro';
+import { production as p, type CheckItem } from '@/content/sistema-modulos';
+import { team } from '@/content/sistema';
+
+const statusInfo: Record<CheckItem['status'], { icon: string; label: string; cls: string }> = {
+  ok: { icon: 'CircleCheck', label: 'Conferido', cls: 'is-ok' },
+  review: { icon: 'CircleAlert', label: 'Revisar', cls: 'is-review' },
+  missing: { icon: 'CircleDashed', label: 'Falta', cls: 'is-missing' },
+};
+const hl = (t: string) => t.replace(/\[([^\]]+)\]/g, '<mark class="sx-ph">[$1]</mark>');
+---
+
+<section class="sx-view" data-view="producao" data-search-hint="Buscar documento ou pasta…" aria-labelledby="sx-producao-title" hidden>
+  <ModuleHead id="producao" icon="FileText" title="Produção" lead="Checklist de documentos, organização sobre cópias e a minuta da peça com IA. A produção começa sempre pela mão de alguém.">
+    <span class="sx-pill-stat"><span class="tabular">{p.code}</span> · {p.client} · {p.title}</span>
+  </ModuleHead>
+
+  <ol class="sx-steps" aria-label="Etapas da produção" data-prod-steps data-enter style="--d:100">
+    <li class="is-current" data-step="checklist"><span class="sx-steps-n">1</span>Checklist</li>
+    <li data-step="producao"><span class="sx-steps-n">2</span>Minuta</li>
+    <li data-step="exportar"><span class="sx-steps-n">3</span>Exportação</li>
+  </ol>
+
+  <div class="sx-prod">
+    <div class="grid content-start gap-5">
+      <!-- Checklist -->
+      <section class="sx-panel" aria-labelledby="sx-prod-check" data-enter style="--d:160">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="sx-prod-check" class="sx-h2">Checklist de documentos</h2>
+          <span class="sx-status-badge" data-check-badge><Icon name="Hourglass" size={13} /><span data-check-label>Aguardando advogado</span></span>
+        </div>
+        <ul class="sx-checks mt-4" role="list">
+          {p.checklist.map((c, i) => {
+            const s = statusInfo[c.status];
+            return (
+              <li class:list={['sx-check sx-check--row', s.cls]} style={`--k:${i}`} data-q={`${c.label} ${c.note}`.toLowerCase()}>
+                <Icon name={s.icon} size={16} />
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[14px]">{c.label}</span>
+                  <span class="block text-[12px] text-muted">{c.note}</span>
+                </span>
+                <span class="sx-check-tag">{s.label}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <button type="button" class="btn sx-btn-accent h-10 min-h-10 px-4 text-[14px]" data-approve-checklist>
+            <Icon name="BadgeCheck" size={16} />Aprovar checklist
+          </button>
+          <p class="text-[12px] text-muted">Aprovação de {team[p.who]}, papel jurídico. Itens pendentes seguem marcados.</p>
+        </div>
+      </section>
+
+      <!-- Pastas -->
+      <section class="sx-panel" aria-labelledby="sx-prod-folders" data-enter style="--d:220">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="sx-prod-folders" class="sx-h2">Pastas do caso</h2>
+          <span class="inline-flex items-center gap-1.5 text-[12px] text-muted"><Icon name="ShieldCheck" size={14} class="text-accent" />Originais nunca são alterados</span>
+        </div>
+        <div class="sx-folders mt-4">
+          {p.folders.map((f, i) => (
+            <div class:list={['sx-folder', f.id === 'interno' && 'is-internal']} style={`--k:${i}`} data-folder={f.id}>
+              <p class="flex items-center gap-2 text-[13px] font-medium"><Icon name={f.icon} size={15} />{f.label}<span class="ml-auto text-[11px] text-muted tabular" data-folder-count>{f.files.length}</span></p>
+              <ul class="mt-2 grid gap-1" role="list" data-folder-list>
+                {f.files.map((file) => <li class="sx-file-row" data-q={file.toLowerCase()}><Icon name="FileText" size={12} />{file}</li>)}
+              </ul>
+              {f.id === 'juizo' && <p class="mt-1 text-[12px] text-muted" data-folder-empty>Montado depois da aprovação da minuta.</p>}
+              {f.id === 'interno' && <p class="mt-2 text-[11px] leading-[1.4] text-muted">Contratos com o cliente não entram no pacote do juízo.</p>}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <!-- Minuta -->
+    <section class="sx-panel sx-draft-panel" aria-labelledby="sx-prod-draft" data-enter style="--d:280">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="sx-prod-draft" class="sx-h2">Minuta</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn sx-btn-accent h-10 min-h-10 px-4 text-[14px]" data-start-production disabled>
+            <Icon name="Play" size={15} />Iniciar produção
+          </button>
+          <button type="button" class="sx-btn-soft" data-export="DOCX" disabled><Icon name="Download" size={14} />DOCX</button>
+          <button type="button" class="sx-btn-soft" data-export="PDF" disabled><Icon name="Download" size={14} />PDF</button>
+        </div>
+      </div>
+      <p class="mt-2 text-[12px] text-muted" data-draft-hint>Aprove a checklist para liberar o início da produção.</p>
+
+      <div class="sx-paper mt-4" data-paper>
+        <div class="sx-paper-empty" data-paper-empty>
+          <Icon name="FileText" size={28} />
+          <p>A minuta aparece aqui como rascunho, com marcadores onde faltar informação.</p>
+        </div>
+        <div class="sx-paper-body" data-paper-body hidden>
+          <p class="sx-draft-flag"><Icon name="Sparkles" size={12} />Rascunho preparado pela IA · precisa de aprovação</p>
+          {p.draft.map((b) => (
+            <div class={`sx-draft-${b.kind}`} data-draft-block set:html={hl(b.text)} />
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+</section>

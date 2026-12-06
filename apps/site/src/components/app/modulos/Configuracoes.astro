@@ -1,0 +1,142 @@
+---
+/**
+ * Configurações: dados do escritório usados nas peças, equipe e papéis (exemplos),
+ * preferências por escritório e log de auditoria. O log recebe as ações feitas na visita.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import ModuleHead from './ModuleHead.astro';
+import { officeFields, members, preferences, toggles, baseDocs, auditLog } from '@/content/sistema-modulos';
+
+const tabs = [
+  { id: 'escritorio', label: 'Escritório', icon: 'Building2' },
+  { id: 'equipe', label: 'Equipe e papéis', icon: 'UserCog' },
+  { id: 'preferencias', label: 'Preferências', icon: 'SlidersHorizontal' },
+  { id: 'log', label: 'Log de auditoria', icon: 'ScrollText' },
+];
+---
+
+<section class="sx-view" data-view="configuracoes" data-search-hint="Buscar no log ou na equipe…" aria-labelledby="sx-configuracoes-title" hidden>
+  <ModuleHead id="configuracoes" icon="Settings" title="Configurações" lead="O que muda de um escritório para outro fica aqui, nunca fixo no código: dados, equipe, preferências e o registro do que foi feito." />
+
+  <div class="sx-tabs w-fit max-w-full overflow-x-auto" role="tablist" aria-label="Seções das configurações" data-cfg-tabs data-enter style="--d:100">
+    <span class="sx-tabs-pill" aria-hidden="true" data-cfg-pill></span>
+    {tabs.map((t, i) => (
+      <button type="button" role="tab" id={`cfg-tab-${t.id}`} aria-controls={`cfg-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-cfg-tab={t.id}>
+        <Icon name={t.icon} size={15} />{t.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="mt-5">
+    <!-- Escritório -->
+    <section id="cfg-escritorio" role="tabpanel" aria-labelledby="cfg-tab-escritorio" class="sx-cfg-grid sx-tabpanel" data-cfg-panel="escritorio">
+      <div class="sx-panel">
+        <h2 class="sx-h2">Dados usados nos documentos</h2>
+        <dl class="sx-fields sx-fields--wide mt-4">
+          {officeFields.map((f) => <div><dt>{f.label}</dt><dd class:list={[f.value.startsWith('[') && 'sx-ph-text']}>{f.value}</dd></div>)}
+        </dl>
+        <p class="mt-3 text-[12px] text-muted">Enquanto um dado não é preenchido, as peças mostram o marcador entre colchetes. Nada é inventado.</p>
+      </div>
+      <div class="sx-panel">
+        <h2 class="sx-h2">Prévia do cabeçalho da peça</h2>
+        <div class="sx-letterhead mt-4">
+          <p class="text-[15px] font-semibold tracking-[-0.01em]">Escritório Exemplo</p>
+          <p class="mt-0.5 text-[12px]"><span class="sx-ph-text">[NOME DO ADVOGADO RESPONSÁVEL]</span> · <span class="sx-ph-text">[OAB/UF Nº]</span></p>
+          <p class="text-[12px]"><span class="sx-ph-text">[ENDEREÇO DO ESCRITÓRIO]</span> · <span class="sx-ph-text">[TELEFONE DO ESCRITÓRIO]</span></p>
+          <span class="sx-letterhead-line" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Equipe -->
+    <section id="cfg-equipe" role="tabpanel" aria-labelledby="cfg-tab-equipe" class="sx-panel sx-tabpanel" data-cfg-panel="equipe" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="sx-h2">Equipe e papéis</h2>
+        <span class="chip chip-neutral">Papéis de exemplo · modelo em definição</span>
+      </div>
+      <div class="sx-table-wrap mt-4">
+        <table class="sx-table">
+          <thead><tr><th scope="col">Pessoa</th><th scope="col">Papel</th><th scope="col">Aprova peças</th><th scope="col">Vê</th></tr></thead>
+          <tbody>
+            {members.map((m, i) => (
+              <tr style={`--k:${i}`} data-q={`${m.name} ${m.role}`.toLowerCase()}>
+                <td><span class="flex items-center gap-2.5"><span class="avatar size-8 text-[11px]">{m.initials}</span>{m.name}</span></td>
+                <td>{m.role}</td>
+                <td>
+                  {m.legal ? (
+                    <span class="sx-yes"><Icon name="CircleCheck" size={14} />Sim, papel jurídico</span>
+                  ) : (
+                    <span class="sx-no"><Icon name="CircleOff" size={14} />Não</span>
+                  )}
+                </td>
+                <td>{m.scope}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-[12px] text-muted">Papéis e permissões ficam no servidor. Ninguém altera o próprio papel.</p>
+    </section>
+
+    <!-- Preferências -->
+    <section id="cfg-preferencias" role="tabpanel" aria-labelledby="cfg-tab-preferencias" class="sx-cfg-grid sx-tabpanel" data-cfg-panel="preferencias" hidden>
+      <div class="sx-panel">
+        <h2 class="sx-h2">Agenda e fuso</h2>
+        <dl class="sx-fields sx-fields--wide mt-4">
+          {preferences.map((p) => <div><dt>{p.label}</dt><dd>{p.value}</dd></div>)}
+        </dl>
+        <ul class="mt-5 grid gap-2.5" role="list">
+          {toggles.map((t) => (
+            <li class="sx-toggle-row">
+              <span class="min-w-0 flex-1 text-[14px]" id={`tg-${t.id}`}>{t.label}</span>
+              {t.locked && <span class="inline-flex items-center gap-1 text-[11px] text-muted"><Icon name="LockKeyhole" size={12} />Regra fixa</span>}
+              <button
+                type="button"
+                role="switch"
+                class:list={['sx-switch', t.on && 'is-on', t.locked && 'is-locked']}
+                aria-checked={String(t.on)}
+                aria-labelledby={`tg-${t.id}`}
+                disabled={t.locked}
+                data-toggle={t.label}
+              ><i></i></button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="sx-panel">
+        <h2 class="sx-h2">Documentos-base</h2>
+        <p class="mt-1 text-[13px] text-muted">Pedidos a todo cliente depois da contratação. Cada escritório monta a sua lista.</p>
+        <ul class="mt-4 grid gap-2" role="list">
+          {baseDocs.map((d, i) => (
+            <li class="sx-doc-row" style={`--k:${i}`}><Icon name="FileCheck2" size={15} class="text-accent" /><span class="flex-1 text-[13px]">{d}</span><span class="text-[11px] text-muted">Obrigatório</span></li>
+          ))}
+        </ul>
+        <button type="button" class="sx-btn-soft mt-3" data-demo-action="Adicionar documento-base"><Icon name="Plus" size={14} />Adicionar documento</button>
+      </div>
+    </section>
+
+    <!-- Log -->
+    <section id="cfg-log" role="tabpanel" aria-labelledby="cfg-tab-log" class="sx-panel sx-tabpanel" data-cfg-panel="log" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="sx-h2">Log de auditoria</h2>
+        <span class="sx-live"><span class="sx-live-dot" aria-hidden="true"></span>Registra as ações desta visita</span>
+      </div>
+      <div class="sx-table-wrap mt-4">
+        <table class="sx-table">
+          <thead><tr><th scope="col">Quando</th><th scope="col">Quem</th><th scope="col">Ação</th><th scope="col">Resultado</th></tr></thead>
+          <tbody data-log>
+            {auditLog.map((l, i) => (
+              <tr style={`--k:${i}`} data-q={`${l.who} ${l.action} ${l.result}`.toLowerCase()}>
+                <td class="tabular text-muted">{l.at}</td>
+                <td><span class="block">{l.who}</span><span class="block text-[11px] text-muted">{l.role}</span></td>
+                <td class="sx-wrap">{l.action}</td>
+                <td><span class:list={['sx-result', l.result.startsWith('Falhou') ? 'is-fail' : 'is-ok']}>{l.result}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-[12px] text-muted">O log guarda quem, papel, ação e resultado, sem expor conteúdo sigiloso.</p>
+    </section>
+  </div>
+</section>

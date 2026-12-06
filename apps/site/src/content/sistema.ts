@@ -16,7 +16,7 @@ export const team: Record<string, string> = {
 
 export type NavModule = { id: string; label: string; icon: string; count?: number };
 
-/** Módulos do produto (README, seção 7). Só o Assessor abre na demonstração. */
+/** Módulos do produto (README, seção 7). Cada um abre a sua tela na demonstração. */
 export const navModules: NavModule[] = [
   { id: 'assessor', label: 'Assessor', icon: 'LayoutDashboard' },
   { id: 'atendimento', label: 'Atendimento', icon: 'MessagesSquare', count: 12 },

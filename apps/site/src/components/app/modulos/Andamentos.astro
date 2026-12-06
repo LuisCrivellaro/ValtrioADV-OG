@@ -1,0 +1,78 @@
+---
+/**
+ * Andamentos: movimentações, prazos e eventos em destaque, com aviso ao cliente em linguagem simples.
+ * O aviso é rascunho da IA e só sai depois da revisão humana.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import ModuleHead from './ModuleHead.astro';
+import { movements } from '@/content/sistema-modulos';
+
+const typeIcon: Record<string, string> = {
+  Audiência: 'Gavel',
+  Perícia: 'Microscope',
+  Julgamento: 'Scale',
+  Prazo: 'AlarmClock',
+  Movimentação: 'ScrollText',
+};
+const unread = movements.filter((m) => m.unread).length;
+---
+
+<section class="sx-view" data-view="andamentos" data-search-hint="Buscar por CNJ, caso ou cliente…" aria-labelledby="sx-andamentos-title" hidden>
+  <ModuleHead id="andamentos" icon="CalendarClock" title="Andamentos" lead="Movimentações e prazos dos processos. A IA traduz cada novidade para o cliente, e alguém da equipe revisa antes de enviar.">
+    <span class="sx-pill-stat"><b class="tabular" data-mv-unread>{unread}</b> não lidos</span>
+  </ModuleHead>
+
+  <div class="sx-mini-tabs w-fit" role="group" aria-label="Filtrar andamentos" data-enter style="--d:100">
+    <button type="button" aria-pressed="true" data-mv-filter="all">Todos</button>
+    <button type="button" aria-pressed="false" data-mv-filter="unread">Não lidos</button>
+    <button type="button" aria-pressed="false" data-mv-filter="event">Eventos</button>
+    <button type="button" aria-pressed="false" data-mv-filter="deadline">Com prazo</button>
+  </div>
+
+  <ol class="sx-moves" data-enter style="--d:160">
+    {movements.map((m, i) => (
+      <li
+        class:list={['sx-move', m.unread && 'is-unread']}
+        style={`--k:${i}`}
+        data-move={m.id}
+        data-type={m.type}
+        data-has-deadline={m.deadline ? '' : undefined}
+        data-q={`${m.cnj} ${m.code} ${m.client} ${m.title} ${m.type}`.toLowerCase()}
+      >
+        <span class:list={['sx-move-icon', ['Audiência', 'Perícia', 'Julgamento'].includes(m.type) && 'is-event']} aria-hidden="true">
+          <Icon name={typeIcon[m.type] ?? 'ScrollText'} size={16} />
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
+            <span class="sx-type">{m.type}</span>
+            <span class="tabular">{m.cnj}</span>
+            <span>· <span class="tabular">{m.code}</span> · {m.client}</span>
+            <span class="ml-auto">{m.at}</span>
+          </p>
+          <p class="mt-1 text-[15px] leading-snug">{m.title}</p>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            {m.deadline && <span class:list={['sx-flag', m.fatal && 'is-alert']}><Icon name="AlarmClock" size={11} />Prazo {m.fatal ? 'fatal ' : ''}{m.deadline.toLowerCase()}</span>}
+            <span class="sx-read-state" data-read-state>{m.unread ? 'Não lido' : 'Lido'}</span>
+            <span class="ml-auto flex flex-wrap gap-1.5">
+              <button type="button" class="sx-link-btn" data-mv-act="read" hidden={!m.unread}><Icon name="MailOpen" size={13} />Marcar como lido</button>
+              <button type="button" class="sx-link-btn" data-mv-act="done"><Icon name="CheckCheck" size={13} />Concluir</button>
+            </span>
+          </div>
+
+          {m.notice && (
+            <div class="sx-notice" data-notice>
+              <p class="flex items-center gap-1.5 text-[12px] font-medium text-accent-ink"><Icon name="Sparkles" size={12} />Aviso ao cliente, em linguagem simples · rascunho</p>
+              <p class="mt-1.5 text-[14px] leading-[1.55]">{m.notice}</p>
+              <div class="mt-3 flex flex-wrap items-center gap-2" data-notice-actions>
+                <button type="button" class="sx-act sx-act--approve" data-mv-act="send"><Icon name="Check" size={14} />Aprovar envio</button>
+                <button type="button" class="sx-act sx-act--ghost" data-mv-act="edit"><Icon name="PenLine" size={13} />Corrigir</button>
+              </div>
+              <p class="sx-change-result" data-notice-result hidden></p>
+            </div>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+  <p class="sx-empty-note" data-q-empty hidden>Nada neste filtro.</p>
+</section>

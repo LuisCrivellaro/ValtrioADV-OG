@@ -1,6 +1,6 @@
 # Demonstração do sistema (página `/sistema`)
 
-Página da landing que mostra como o Valtrio ADV vai funcionar por dentro, a partir do painel do **Assessor**. A landing apresenta o produto; esta página deixa a pessoa explorar o painel. Pedido do dono em 06/12/2026.
+Página da landing que mostra como o Valtrio ADV vai funcionar por dentro. Ela abre no painel do **Assessor** e dá acesso a todos os módulos do menu. A landing apresenta o produto; esta página deixa a pessoa explorar o sistema. Pedido do dono em 06/12/2026; os módulos foram abertos no mesmo dia, também a pedido dele.
 
 ## O que ela é
 
@@ -8,13 +8,13 @@ Página da landing que mostra como o Valtrio ADV vai funcionar por dentro, a par
 - Não tem login, backend, banco de dados nem integração. Nada é enviado, salvo ou aprovado de verdade.
 - Não define a stack, o layout nem as telas do produto real. Serve para apresentar a ideia e colher reação.
 
-## O que ela mostra
+## Painel do Assessor
 
 Baseado no módulo Assessor do [README, seção 8](../README.md#8-funcionalidades-conceituais-por-módulo):
 
 | Área | Conteúdo |
 |---|---|
-| Menu lateral | Módulos do produto com contadores. Só o Assessor está aberto na demonstração; os outros avisam isso ao clicar. |
+| Menu lateral | Módulos do produto com contadores. Cada um abre a sua tela (ver abaixo). |
 | Barra superior | Busca que filtra os casos do quadro, avisos e botão "Novo caso" (avisa que é demonstração). |
 | Resumo do dia | Saudação, o que espera aprovação e o progresso do dia. |
 | Filtro por etapa | Todos, Atendimento, Produção, Auditoria, Protocolo, Andamentos. Muda indicadores e quadro. |
@@ -23,6 +23,25 @@ Baseado no módulo Assessor do [README, seção 8](../README.md#8-funcionalidade
 | Lista | Os mesmos casos em tabela, com etapa, responsável e prazo. |
 | Prazos | Próximos prazos em ordem, com quantos dias faltam. |
 | Lateral direita | Agenda de hoje, atividade recente e casos por etapa. |
+
+## Telas dos módulos
+
+Cada módulo do menu abre uma tela na mesma página, com endereço próprio (`/sistema#atendimento`, `/sistema#producao` e assim por diante), para poder ser compartilhado e para o botão voltar do navegador funcionar. O conteúdo de cada tela vem das funcionalidades conceituais do [README, seção 8](../README.md#8-funcionalidades-conceituais-por-módulo). Nenhuma tela inventa função que não esteja lá.
+
+| Módulo | O que a tela mostra | Interação na demonstração |
+|---|---|---|
+| Atendimento | Fila de conversas por urgência, com canal e etiqueta de área; conversa no estilo de aplicativo de mensagens; faixa de próximo passo; mensagens prontas; modo da assistente (desligada, sugerir, automática); documentos-base do cliente. | Trocar de conversa, mudar o modo da assistente, assumir a conversa (a assistente para), inserir mensagem pronta e "enviar", que só aparece como não enviada. |
+| Clientes | Lista com busca por nome, CPF mascarado, telefone e caso; ficha com dados, casos, documentos e histórico. | Escolher um cliente abre a ficha. |
+| Produção | Checklist de documentos do caso, pastas por estágio com cópias PDF, aviso de originais preservados, minuta com marcadores no lugar de dados que faltam. | Aprovar a checklist libera o botão manual "Iniciar produção", que escreve a minuta como rascunho. Exportar DOCX ou PDF só avisa que é simulação. |
+| Aprovações | Fila de minutas, checklists e respostas processuais por advogado, com prazo, responsável e versão; pendências por advogado. | Aprovar (com selo animado), pedir correção ou recusar. A decisão fica presa à versão mostrada. |
+| Auditoria | Relatório da IA com as 16 categorias, classificação de aptidão e mudanças propostas com o texto atual e o proposto. | Aceitar ou rejeitar cada mudança. A validação humana só libera depois que todas forem decididas. |
+| Protocolo | Peças aprovadas prontas para protocolo e as etapas: conferência final, dados de autuação, registro e confirmação do advogado. | Avançar as etapas com confirmação em dois passos. No fim, a tela mostra "aguardando recibo do tribunal": sem recibo real, não há sucesso. |
+| Andamentos | Linha do tempo de movimentações com número CNJ fictício, eventos em destaque, prazos e aviso ao cliente em linguagem simples preparado pela IA. | Marcar como lido, concluir e aprovar o aviso para envio (simulado). |
+| Treinamento de IA | Agentes (atendimento, organização documental, produção, auditoria, andamentos), instruções versionadas, temas proibidos, exemplos e teste de resposta. | Testar uma pergunta de exemplo e ver a resposta; a regra de aprovação humana aparece travada. Publicar versão é simulado. |
+| Integrações | Categorias de integração com estado (conectada, pendente, com erro, futura). Os provedores aparecem como "a definir", porque essa escolha está pendente (CLAUDE.md, seção 12). | "Verificar conexão" simula uma checagem somente leitura, sem disparar operação. |
+| Configurações | Dados do escritório usados em documentos (com marcadores), usuários e papéis de exemplo, preferências por escritório (agenda, documentos-base, fuso) e log de auditoria. | As ações feitas nos outros módulos entram no log de auditoria desta tela durante a visita. |
+
+Os papéis de usuário mostrados em Configurações são **exemplos**: o modelo de papéis e permissões ainda é decisão pendente. O nome da assistente aparece só como "Assistente", porque o nome "Ana" também está pendente.
 
 ## Regras do produto que a demonstração respeita
 
@@ -33,4 +52,4 @@ Baseado no módulo Assessor do [README, seção 8](../README.md#8-funcionalidade
 
 ## Fora do escopo
 
-Outros módulos, login, permissões reais, persistência e qualquer integração.
+Administração da plataforma (fora do menu do escritório), login, permissões reais, persistência e qualquer integração. Ao recarregar a página, tudo volta ao estado inicial.

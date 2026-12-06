@@ -1,6 +1,7 @@
 ---
 /*
- * Demonstração do sistema: painel do Assessor com dados fictícios.
+ * Demonstração do sistema: Assessor e telas dos módulos, com dados fictícios.
+ * Cada módulo é uma seção [data-view]; o endereço (#modulo) escolhe qual aparece.
  * Escopo e regras: docs/demonstracao-sistema.md.
  */
 import Base from '@/layouts/Base.astro';
@@ -9,9 +10,20 @@ import AppSidebar from '@/components/app/AppSidebar.astro';
 import AppTopbar from '@/components/app/AppTopbar.astro';
 import AppMain from '@/components/app/AppMain.astro';
 import AppAside from '@/components/app/AppAside.astro';
+import Atendimento from '@/components/app/modulos/Atendimento.astro';
+import Clientes from '@/components/app/modulos/Clientes.astro';
+import Producao from '@/components/app/modulos/Producao.astro';
+import Aprovacoes from '@/components/app/modulos/Aprovacoes.astro';
+import Auditoria from '@/components/app/modulos/Auditoria.astro';
+import Protocolo from '@/components/app/modulos/Protocolo.astro';
+import Andamentos from '@/components/app/modulos/Andamentos.astro';
+import Treinamento from '@/components/app/modulos/Treinamento.astro';
+import Integracoes from '@/components/app/modulos/Integracoes.astro';
+import Configuracoes from '@/components/app/modulos/Configuracoes.astro';
 import { views } from '@/content/dashboard';
 import { incoming } from '@/content/sistema';
 import '@/styles/app.css';
+import '@/styles/app-modulos.css';
 
 const data = {
   kpis: Object.fromEntries(views.map((v) => [v.id, v.kpis])),
@@ -22,7 +34,7 @@ const feedIcons = [...new Set(incoming.map((i) => i.icon))];
 
 <Base
   title="Demonstração do sistema · Valtrio ADV"
-  description="Explore o painel do Assessor do Valtrio ADV: prazos, aprovações e casos por etapa, com dados fictícios."
+  description="Explore o Valtrio ADV por dentro: Assessor, Atendimento, Produção, Auditoria, Protocolo e os demais módulos, com dados fictícios."
 >
   <div class="sx" data-app>
     <AppSidebar />
@@ -31,8 +43,20 @@ const feedIcons = [...new Set(incoming.map((i) => i.icon))];
     <div class="sx-shell">
       <AppTopbar />
       <main id="conteudo" class="sx-body">
-        <AppMain />
-        <AppAside />
+        <section class="sx-view sx-view--assessor" data-view="assessor" data-search-hint="Buscar caso, cliente ou etapa…" aria-labelledby="sx-hello-title">
+          <AppMain />
+          <AppAside />
+        </section>
+        <Atendimento />
+        <Clientes />
+        <Producao />
+        <Aprovacoes />
+        <Auditoria />
+        <Protocolo />
+        <Andamentos />
+        <Treinamento />
+        <Integracoes />
+        <Configuracoes />
       </main>
     </div>
 

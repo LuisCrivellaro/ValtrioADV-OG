@@ -1,0 +1,95 @@
+---
+/** Clientes: lista com busca e ficha com dados, casos, documentos e histórico. Dados pessoais aparecem mascarados. */
+import Icon from '@/components/ui/Icon.astro';
+import ModuleHead from './ModuleHead.astro';
+import { clients } from '@/content/sistema-modulos';
+---
+
+<section class="sx-view" data-view="clientes" data-search-hint="Buscar por nome, CPF, telefone ou caso…" aria-labelledby="sx-clientes-title" hidden>
+  <ModuleHead id="clientes" icon="Users" title="Clientes" lead="Cadastro ligado aos casos, com ficha, documentos e histórico. A busca respeita as permissões de cada perfil.">
+    <span class="sx-pill-stat"><b class="tabular">{clients.length}</b> clientes nesta demonstração</span>
+  </ModuleHead>
+
+  <div class="sx-split">
+    <section class="sx-panel" aria-label="Lista de clientes" data-enter style="--d:120">
+      <ul class="sx-rows" role="list">
+        {clients.map((c, i) => (
+          <li style={`--k:${i}`} data-q={`${c.name} ${c.cpf} ${c.phone} ${c.cases.map((x) => x.code).join(' ')} ${c.area}`.toLowerCase()}>
+            <button type="button" class="sx-row" aria-pressed={i === 0 ? 'true' : 'false'} data-client={c.id}>
+              <span class="avatar size-9 text-[11px]">{c.initials}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-[14px] font-medium">{c.name}</span>
+                <span class="block truncate text-[12px] text-muted tabular">{c.cpf} · {c.phone}</span>
+              </span>
+              <span class="hidden flex-none text-right sm:block">
+                <span class="block text-[12px] tabular">{c.cases[0]?.code}</span>
+                <span class="block text-[11px] text-muted">{c.cases[0]?.stage}</span>
+              </span>
+              <Icon name="ChevronRight" size={16} class="flex-none text-subtle" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p class="sx-empty-note" data-q-empty hidden>Nenhum cliente encontrado.</p>
+    </section>
+
+    <section class="sx-panel sx-sheet" aria-label="Ficha do cliente" aria-live="polite" data-enter style="--d:200">
+      {clients.map((c, i) => (
+        <article data-client-sheet={c.id} hidden={i !== 0} class="sx-sheet-body">
+          <header class="flex flex-wrap items-center gap-4">
+            <span class="avatar size-14 text-[16px]">{c.initials}</span>
+            <div class="min-w-0 flex-1">
+              <h2 class="text-[20px] font-medium tracking-[-0.01em]">{c.name}</h2>
+              <p class="text-[13px] text-muted">Cliente desde {c.since} · {c.area}</p>
+            </div>
+            <button type="button" class="sx-btn-soft" data-demo-action="Abrir conversa"><Icon name="MessageCircle" size={14} />Conversa</button>
+          </header>
+
+          <dl class="sx-fields mt-5">
+            <div><dt><Icon name="IdCard" size={13} />CPF</dt><dd class="tabular">{c.cpf}</dd></div>
+            <div><dt><Icon name="Phone" size={13} />Telefone</dt><dd class="tabular">{c.phone}</dd></div>
+            <div><dt><Icon name="Mail" size={13} />E-mail</dt><dd>{c.email}</dd></div>
+          </dl>
+
+          <div class="mt-6 grid gap-5 md:grid-cols-2">
+            <div>
+              <h3 class="sx-h3"><Icon name="Briefcase" size={14} />Casos</h3>
+              <ul class="mt-2 grid gap-2" role="list">
+                {c.cases.map((k) => (
+                  <li class="sx-mini-card">
+                    <span class="text-[12px] text-muted tabular">{k.code}</span>
+                    <span class="text-[14px] font-medium">{k.title}</span>
+                    <span class="chip mt-1 w-fit">{k.stage}</span>
+                  </li>
+                ))}
+              </ul>
+              <h3 class="sx-h3 mt-5"><Icon name="Folder" size={14} />Documentos</h3>
+              <ul class="mt-2 grid gap-1.5" role="list">
+                {c.docs.map((d, di) => (
+                  <li class="sx-doc-row" style={`--k:${di}`}>
+                    <Icon name="FileCheck2" size={15} class="text-accent" />
+                    <span class="flex-1 text-[13px]">{d.name}</span>
+                    <span class="text-[11px] text-muted">{d.kind}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="mt-2 text-[12px] text-muted">Originais preservados. A organização trabalha sobre cópias.</p>
+            </div>
+            <div>
+              <h3 class="sx-h3"><Icon name="History" size={14} />Histórico</h3>
+              <ol class="sx-timeline mt-3">
+                {c.history.map((h, hi) => (
+                  <li style={`--k:${hi}`}>
+                    <span class="sx-timeline-dot" aria-hidden="true"></span>
+                    <p class="text-[12px] text-muted">{h.at}</p>
+                    <p class="text-[13px] leading-[1.45]">{h.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+  </div>
+</section>

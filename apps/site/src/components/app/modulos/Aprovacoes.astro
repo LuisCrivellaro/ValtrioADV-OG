@@ -1,0 +1,78 @@
+---
+/**
+ * Aprovações: fila de minutas, checklists e respostas processuais por advogado.
+ * A decisão fica presa à versão mostrada; alterar o material invalida a aprovação.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import ModuleHead from './ModuleHead.astro';
+import { approvals } from '@/content/sistema-modulos';
+import { team } from '@/content/sistema';
+
+const byLawyer = ['MS', 'AF', 'RS', 'LT'].map((k) => ({ k, name: team[k], n: approvals.filter((a) => a.who === k).length }));
+---
+
+<section class="sx-view" data-view="aprovacoes" data-search-hint="Buscar na fila de aprovações…" aria-labelledby="sx-aprovacoes-title" hidden>
+  <ModuleHead id="aprovacoes" icon="BadgeCheck" title="Aprovações" lead="O que espera a decisão de um advogado. Só perfis jurídicos aprovam, e a aprovação vale para a versão exata do material.">
+    <span class="sx-pill-stat"><b class="tabular" data-approvals-left>{approvals.length}</b> aguardando</span>
+  </ModuleHead>
+
+  <div class="sx-approvals">
+    <div class="grid content-start gap-5">
+      <section class="sx-panel" aria-label="Fila de aprovações" data-enter style="--d:120">
+        <ul class="grid gap-3" role="list" data-approval-list>
+          {approvals.map((a, i) => (
+            <li class="sx-approval" style={`--k:${i}`} data-approval={a.id} data-who={a.who} data-q={`${a.title} ${a.code} ${a.kind} ${team[a.who]}`.toLowerCase()}>
+              <div class="flex items-start gap-3">
+                <span class="sx-approval-icon" aria-hidden="true"><Icon name={a.icon} size={17} /></span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[12px] text-muted">{a.kind} · <span class="tabular">{a.code}</span></p>
+                  <p class="text-[15px] font-medium leading-snug">{a.title}</p>
+                  <p class="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
+                    <span class:list={['sx-flag', a.urgent && 'is-alert']}><Icon name="Clock3" size={11} />{a.due}</span>
+                    <span class="sx-version tabular">{a.version} · {a.hash}</span>
+                    <span class="inline-flex items-center gap-1.5 text-muted"><span class="avatar size-5 text-[9px]">{a.who}</span>{team[a.who]}</span>
+                  </p>
+                </div>
+              </div>
+              <p class="sx-approval-excerpt">{a.excerpt}</p>
+              <div class="sx-approval-actions">
+                <button type="button" class="sx-act sx-act--approve" data-decide="approve"><Icon name="Check" size={14} />Aprovar {a.version}</button>
+                <button type="button" class="sx-act sx-act--ghost" data-decide="fix"><Icon name="Undo2" size={14} />Pedir correção</button>
+                <button type="button" class="sx-act sx-act--ghost" data-decide="reject"><Icon name="X" size={14} />Recusar</button>
+              </div>
+              <div class="sx-stamp" aria-hidden="true"><span data-stamp-text>Aprovado</span><small class="tabular">{a.version} · {a.hash}</small></div>
+            </li>
+          ))}
+        </ul>
+        <div class="sx-all-clear" data-all-clear hidden>
+          <Icon name="CheckCheck" size={26} />
+          <p class="text-[15px] font-medium">Fila zerada</p>
+          <p class="text-[13px] text-muted">Recarregue a página para ver a demonstração de novo.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid content-start gap-5">
+      <section class="sx-panel" aria-labelledby="sx-apr-lawyers" data-enter style="--d:200">
+        <h2 id="sx-apr-lawyers" class="sx-h2">Pendências por advogado</h2>
+        <ul class="mt-4 grid gap-3" role="list">
+          {byLawyer.map((l) => (
+            <li class="flex items-center gap-3" data-lawyer={l.k}>
+              <span class="avatar size-8 text-[11px]">{l.k}</span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center justify-between text-[13px]"><span>{l.name}</span><b class="font-medium tabular" data-lawyer-n>{l.n}</b></span>
+                <span class="sx-stage-bar sx-lawyer-bar mt-1.5 block"><i style={`--w:${l.n / 2}`} data-lawyer-bar></i></span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="sx-panel" aria-labelledby="sx-apr-done" data-enter style="--d:260">
+        <h2 id="sx-apr-done" class="sx-h2">Decididas agora</h2>
+        <ul class="mt-3 grid gap-2" role="list" data-decided aria-live="polite"></ul>
+        <p class="text-[13px] text-muted" data-decided-empty>Nada decidido nesta visita ainda.</p>
+      </section>
+      <p class="sx-rule" data-enter style="--d:320"><Icon name="LockKeyhole" size={14} />Atendentes, operações e administradores sem papel jurídico veem a fila, mas não aprovam.</p>
+    </div>
+  </div>
+</section>

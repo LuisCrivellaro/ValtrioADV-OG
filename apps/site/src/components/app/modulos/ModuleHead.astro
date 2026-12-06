@@ -1,0 +1,21 @@
+---
+/** Cabeçalho comum das telas de módulo: ícone, título, descrição e ações à direita. */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  id: string;
+  icon: string;
+  title: string;
+  lead: string;
+}
+const { id, icon, title, lead } = Astro.props;
+---
+
+<header class="sx-mod-head" data-enter style="--d:40">
+  <span class="sx-mod-icon" aria-hidden="true"><Icon name={icon} size={20} /></span>
+  <div class="min-w-0 flex-1">
+    <h1 id={`sx-${id}-title`} class="sx-mod-title" tabindex="-1">{title}</h1>
+    <p class="sx-mod-lead">{lead}</p>
+  </div>
+  {Astro.slots.has('default') && <div class="sx-mod-actions"><slot /></div>}
+</header>

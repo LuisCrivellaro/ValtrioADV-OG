@@ -1,0 +1,158 @@
+---
+/**
+ * Atendimento: fila de conversas, conversa, próximo passo, mensagens prontas e documentos-base.
+ * A assistente é virtual, não é advogada e para quando a equipe assume.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import ModuleHead from './ModuleHead.astro';
+import { conversations, templates } from '@/content/sistema-modulos';
+
+const modes = [
+  { id: 'off', label: 'Desligada' },
+  { id: 'suggest', label: 'Sugerir' },
+  { id: 'auto', label: 'Automática' },
+];
+const urgencyTone: Record<string, string> = { Alta: 'is-alert', Média: 'is-mid', Baixa: '' };
+const last = (c: (typeof conversations)[number]) => c.messages.filter((m) => m.from !== 'sistema').at(-1)?.text ?? '';
+---
+
+<section class="sx-view" data-view="atendimento" data-search-hint="Buscar conversa, cliente ou caso…" aria-labelledby="sx-atendimento-title" hidden>
+  <ModuleHead id="atendimento" icon="MessagesSquare" title="Atendimento" lead="Conversas com clientes, a assistente virtual e o próximo passo de cada atendimento.">
+    <span class="sx-pill-stat"><span class="sx-live-dot" aria-hidden="true"></span>Assistente ativa em <b class="tabular">4</b> conversas</span>
+  </ModuleHead>
+
+  <div class="sx-chat" data-chat>
+    <!-- Fila -->
+    <section class="sx-panel sx-chat-list" aria-label="Fila de conversas" data-enter style="--d:120">
+      <div class="sx-mini-tabs" role="group" aria-label="Filtrar conversas">
+        <button type="button" aria-pressed="true" data-conv-filter="all">Todas</button>
+        <button type="button" aria-pressed="false" data-conv-filter="unread">Não lidas</button>
+        <button type="button" aria-pressed="false" data-conv-filter="alta">Urgentes</button>
+      </div>
+      <ul class="sx-convs" role="list">
+        {conversations.map((c, i) => (
+          <li style={`--k:${i}`} data-q={`${c.name} ${c.code} ${c.area} ${c.stage}`.toLowerCase()} data-unread={c.unread > 0 ? '' : undefined} data-urgency={c.urgency.toLowerCase()}>
+            <button type="button" class="sx-conv" aria-pressed={i === 0 ? 'true' : 'false'} data-conv={c.id}>
+              <span class="avatar size-10 text-[12px]">{c.initials}</span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center gap-2">
+                  <span class="truncate text-[14px] font-medium">{c.name}</span>
+                  <span class="ml-auto flex-none text-[11px] text-muted tabular">{c.at}</span>
+                </span>
+                <span class="mt-0.5 block truncate text-[13px] text-muted" data-conv-preview>{last(c)}</span>
+                <span class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span class:list={['sx-flag', urgencyTone[c.urgency]]}>{c.urgency}</span>
+                  <span class="chip">{c.area}</span>
+                  <span class="inline-flex items-center gap-1 text-[11px] text-muted">
+                    <Icon name={c.channel === 'E-mail' ? 'Mail' : 'MessageCircle'} size={12} />{c.channel}
+                  </span>
+                  {c.unread > 0 && <span class="sx-unread tabular" data-unread-badge>{c.unread}<span class="sr-only"> não lidas</span></span>}
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p class="sx-empty-note" data-q-empty hidden>Nenhuma conversa neste filtro.</p>
+    </section>
+
+    <!-- Conversa -->
+    <section class="sx-panel sx-chat-main" aria-label="Conversa" data-enter style="--d:200">
+      {conversations.map((c, i) => (
+        <div class="sx-thread" data-thread={c.id} data-first={c.first} hidden={i !== 0}>
+          <header class="sx-thread-head">
+            <span class="avatar size-10 text-[12px]">{c.initials}</span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-[15px] font-medium">{c.name}</p>
+              <p class="text-[12px] text-muted"><span class="tabular">{c.code}</span> · {c.stage} · {c.channel}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="sx-seg" role="radiogroup" aria-label="Modo da assistente nesta conversa" data-mode style={`--i:${c.takenBy ? 0 : i === 3 ? 1 : 2}`} data-taken={c.takenBy ? '' : undefined}>
+                <span class="sx-seg-pill" aria-hidden="true"></span>
+                {modes.map((m, mi) => (
+                  <button type="button" role="radio" aria-checked={String(mi === (c.takenBy ? 0 : i === 3 ? 1 : 2))} data-mode-btn={m.id} data-i={mi}>{m.label}</button>
+                ))}
+              </div>
+              <button type="button" class="sx-btn-soft" data-takeover aria-pressed={c.takenBy ? 'true' : 'false'}>
+                <Icon name="Hand" size={14} /><span data-takeover-label>{c.takenBy ? 'Devolver à assistente' : 'Assumir conversa'}</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="sx-next" role="note">
+            <span class="sx-next-icon" aria-hidden="true"><Icon name="Lightbulb" size={15} /></span>
+            <p class="min-w-0 flex-1 text-[13px] leading-[1.45]"><b class="font-medium">Próximo passo.</b> {c.next.text}</p>
+            <button type="button" class="sx-link-btn" data-demo-action={c.next.action}>{c.next.action}<Icon name="ArrowRight" size={13} /></button>
+          </div>
+
+          <ol class="sx-msgs" data-msgs aria-live="polite">
+            {c.messages.map((m, mi) => (
+              <li class={`sx-msg sx-msg--${m.from}`} style={`--k:${mi}`}>
+                {m.from === 'sistema' ? (
+                  <p class="sx-msg-system"><Icon name="Info" size={13} />{m.text}</p>
+                ) : (
+                  <div class="sx-bubble">
+                    {m.from === 'assistente' && <span class="sx-bubble-who"><Icon name="Bot" size={12} />Assistente virtual</span>}
+                    {m.from === 'equipe' && <span class="sx-bubble-who"><Icon name="UserRoundCheck" size={12} />{m.who}</span>}
+                    {m.file && <span class="sx-file"><Icon name="Paperclip" size={13} />{m.file}</span>}
+                    <p>{m.text}</p>
+                    <span class="sx-bubble-at tabular">{m.at}</span>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+
+      <!-- Composer -->
+      <div class="sx-composer">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-[12px] font-medium text-muted">Mensagens prontas</span>
+          {templates.map((t) => (
+            <button type="button" class="sx-tpl" data-template={t.id} data-text={t.text}>
+              <span class="text-muted">{t.cat} ·</span> {t.title}
+            </button>
+          ))}
+        </div>
+        <label class="sr-only" for="sx-composer">Mensagem</label>
+        <div class="sx-composer-box">
+          <textarea id="sx-composer" rows="2" placeholder="Escreva uma mensagem ou escolha uma mensagem pronta…" data-composer></textarea>
+          <button type="button" class="sx-send" data-send disabled aria-label="Enviar (simulação)">
+            <Icon name="SendHorizontal" size={17} />
+          </button>
+        </div>
+        <p class="sx-composer-hint" data-composer-hint aria-live="polite">Nada sai daqui: na demonstração, o envio é simulado.</p>
+      </div>
+    </section>
+
+    <!-- Cliente e documentos-base -->
+    <aside class="sx-panel sx-chat-info" aria-label="Dados do atendimento" data-enter style="--d:280">
+      {conversations.map((c, i) => (
+        <div data-info={c.id} hidden={i !== 0}>
+          <p class="text-[12px] font-medium text-muted">Caso</p>
+          <p class="mt-1 text-[15px] font-medium tabular">{c.code}</p>
+          <dl class="sx-dl mt-3">
+            <div><dt>Etapa</dt><dd>{c.stage}</dd></div>
+            <div><dt>Área</dt><dd>{c.area}</dd></div>
+            <div><dt>Canal</dt><dd>{c.channel}</dd></div>
+            <div><dt>Atendido por</dt><dd>{c.takenBy ?? 'Assistente virtual'}</dd></div>
+          </dl>
+          <p class="mt-5 flex items-center justify-between text-[12px] font-medium text-muted">
+            Documentos-base <span class="tabular">{c.docs.filter((d) => d.ok).length}/{c.docs.length}</span>
+          </p>
+          <ul class="sx-checks mt-2" role="list">
+            {c.docs.map((d, di) => (
+              <li class:list={['sx-check', d.ok ? 'is-ok' : 'is-missing']} style={`--k:${di}`}>
+                <Icon name={d.ok ? 'CircleCheck' : 'CircleDashed'} size={15} />
+                <span class="flex-1">{d.label}</span>
+                <span class="text-[11px]">{d.ok ? 'Recebido' : 'Falta'}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-4 text-[12px] leading-[1.5] text-muted">A lista de documentos-base é configurada por cada escritório.</p>
+        </div>
+      ))}
+    </aside>
+  </div>
+</section>
