@@ -58,7 +58,7 @@ const byLawyer = ['MS', 'AF', 'RS', 'LT'].map((k) => ({ k, name: team[k], n: app
         <ul class="mt-4 grid gap-3" role="list">
           {byLawyer.map((l) => (
             <li class="flex items-center gap-3" data-lawyer={l.k}>
-              <span class="avatar size-8 text-[11px]">{l.k}</span>
+              <span class="avatar size-8 text-[12px]">{l.k}</span>
               <span class="min-w-0 flex-1">
                 <span class="flex items-center justify-between text-[13px]"><span>{l.name}</span><b class="font-medium tabular" data-lawyer-n>{l.n}</b></span>
                 <span class="sx-stage-bar sx-lawyer-bar mt-1.5 block"><i style={`--w:${l.n / 2}`} data-lawyer-bar></i></span>

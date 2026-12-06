@@ -3,7 +3,7 @@
  * Cada função liga uma tela e devolve o que fazer quando ela aparece (posicionar pílulas, rolar a conversa).
  * Regras respeitadas: a IA só prepara; quem aprova é uma pessoa; nada é enviado, assinado ou protocolado de verdade.
  */
-import { $, $$, audit, bump, clock, easing, navCount, placeX, reduce, refreshEmpties, removeItem, toast, wait } from './ui';
+import { $, $$, audit, bump, clock, navCount, placeX, reduce, refreshEmpties, removeItem, toast, wait } from './ui';
 
 type Show = (instant: boolean) => void;
 type Init = (root: HTMLElement) => Show | void;
@@ -594,6 +594,11 @@ const configuracoes: Init = (root) => {
   logTab?.append(badge);
 
   function select(id: string, focus = false) {
+    // O contador sai antes de medir a aba, para a pílula ficar do tamanho certo.
+    if (id === 'log') {
+      fresh = 0;
+      badge.hidden = true;
+    }
     tabs.forEach((t) => {
       const on = t.dataset.cfgTab === id;
       t.setAttribute('aria-selected', String(on));
@@ -604,10 +609,6 @@ const configuracoes: Init = (root) => {
       }
     });
     $$('[data-cfg-panel]', root).forEach((p) => (p.hidden = p.dataset.cfgPanel !== id));
-    if (id === 'log') {
-      fresh = 0;
-      badge.hidden = true;
-    }
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(t.dataset.cfgTab!));
@@ -636,7 +637,7 @@ const configuracoes: Init = (root) => {
     tr.className = 'is-new';
     tr.dataset.q = `${USER} ${d.action} ${d.result}`.toLowerCase();
     tr.innerHTML =
-      '<td class="tabular text-muted"></td><td><span class="block"></span><span class="block text-[11px] text-muted">Advogada</span></td><td class="sx-wrap"></td><td><span class="sx-result"></span></td>';
+      '<td class="tabular text-muted"></td><td><span class="block"></span><span class="block text-[12px] text-muted">Advogada</span></td><td class="sx-wrap"></td><td><span class="sx-result"></span></td>';
     const td = tr.querySelectorAll('td');
     td[0]!.textContent = `Agora, ${clock.format(new Date())}`;
     td[1]!.querySelector('span')!.textContent = 'Marina S.';
@@ -670,4 +671,3 @@ export function initModules(): Record<string, Show> {
   return shows;
 }
 
-export { easing };

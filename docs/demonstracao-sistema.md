@@ -15,7 +15,7 @@ Baseado no módulo Assessor do [README, seção 8](../README.md#8-funcionalidade
 | Área | Conteúdo |
 |---|---|
 | Menu lateral | Módulos do produto com contadores. Cada um abre a sua tela (ver abaixo). |
-| Barra superior | Busca que filtra os casos do quadro, avisos e botão "Novo caso" (avisa que é demonstração). |
+| Barra superior | Trilha com o módulo atual, busca que filtra os itens da tela aberta, avisos e botão "Novo caso" (avisa que é demonstração). |
 | Resumo do dia | Saudação, o que espera aprovação e o progresso do dia. |
 | Filtro por etapa | Todos, Atendimento, Produção, Auditoria, Protocolo, Andamentos. Muda indicadores e quadro. |
 | Indicadores | Prazos fatais em 7 dias, aguardando aprovação, mensagens sem resposta, em auditoria. |
@@ -47,6 +47,12 @@ Os papéis de usuário mostrados em Configurações são **exemplos**: o modelo 
 
 - **A IA prepara, o advogado decide.** No quadro, a IA só coloca itens em "Preparado pela IA". Mover para "Concluído" exige o clique em **Aprovar**, que representa a decisão humana.
 - **Honestidade operacional.** Toda ação mostra um aviso dizendo que é simulada. Nada aparece como enviado ou protocolado de verdade.
+- **Aprovação presa à versão.** Cada aprovação mostra a versão e o hash do material. Aprovar a checklist em Produção ou em Aprovações dá no mesmo, e as duas telas ficam em sincronia.
+- **Produção começa pela mão de alguém.** "Iniciar produção" só libera depois da checklist aprovada, e a minuta sai como rascunho, com marcadores onde falta dado.
+- **Protocolo sem recibo não é sucesso.** A confirmação do advogado é em dois passos e termina em "Aguardando o recibo do tribunal".
+- **Originais nunca alterados.** As pastas trabalham sobre cópias, e o contrato com o cliente fica fora do pacote do juízo.
+- **Campos obrigatórios bloqueiam o envio.** Mensagem pronta com campo a preencher (por exemplo, `{data_e_hora}`) não pode ser enviada até ele ser completado.
+- **Log de auditoria.** As ações feitas nas telas entram no log de Configurações durante a visita, com quem, ação e resultado.
 - **Estado nunca só por cor:** selos sempre com texto.
 - **Movimento reduzido:** com `prefers-reduced-motion`, a simulação ao vivo para e tudo aparece no estado final.
 

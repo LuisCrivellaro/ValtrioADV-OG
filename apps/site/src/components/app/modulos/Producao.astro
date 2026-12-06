@@ -67,12 +67,12 @@ const hl = (t: string) => t.replace(/\[([^\]]+)\]/g, '<mark class="sx-ph">[$1]</
         <div class="sx-folders mt-4">
           {p.folders.map((f, i) => (
             <div class:list={['sx-folder', f.id === 'interno' && 'is-internal']} style={`--k:${i}`} data-folder={f.id}>
-              <p class="flex items-center gap-2 text-[13px] font-medium"><Icon name={f.icon} size={15} />{f.label}<span class="ml-auto text-[11px] text-muted tabular" data-folder-count>{f.files.length}</span></p>
+              <p class="flex items-center gap-2 text-[13px] font-medium"><Icon name={f.icon} size={15} />{f.label}<span class="ml-auto text-[12px] text-muted tabular" data-folder-count>{f.files.length}</span></p>
               <ul class="mt-2 grid gap-1" role="list" data-folder-list>
                 {f.files.map((file) => <li class="sx-file-row" data-q={file.toLowerCase()}><Icon name="FileText" size={12} />{file}</li>)}
               </ul>
               {f.id === 'juizo' && <p class="mt-1 text-[12px] text-muted" data-folder-empty>Montado depois da aprovação da minuta.</p>}
-              {f.id === 'interno' && <p class="mt-2 text-[11px] leading-[1.4] text-muted">Contratos com o cliente não entram no pacote do juízo.</p>}
+              {f.id === 'interno' && <p class="mt-2 text-[12px] leading-[1.4] text-muted">Contratos com o cliente não entram no pacote do juízo.</p>}
             </div>
           ))}
         </div>

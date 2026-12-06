@@ -4,7 +4,7 @@
 
 O Valtrio ADV é uma plataforma SaaS de operação jurídica para escritórios de advocacia. Ela reúne num só sistema o caminho inteiro de um caso: o primeiro contato do cliente, a contratação, a coleta de documentos, a produção da peça, a auditoria, o protocolo e o acompanhamento do processo. A inteligência artificial trabalha em cada etapa, mas toda decisão jurídica continua com um advogado.
 
-> **Status:** fase documental. Este repositório é a fonte oficial do Valtrio ADV e começa do zero. O produto ainda não tem código nem stack; existe apenas a landing page comercial em `apps/site`, com uma demonstração navegável do painel em `/sistema`. Veja [Status atual](#17-status-atual).
+> **Status:** fase documental. Este repositório é a fonte oficial do Valtrio ADV e começa do zero. O produto ainda não tem código nem stack; existe apenas a landing page comercial em `apps/site`, com uma demonstração navegável do sistema em `/sistema` (o painel do Assessor e uma tela para cada módulo do menu). Veja [Status atual](#17-status-atual).
 
 ---
 
@@ -341,7 +341,7 @@ Já está decidido o que **não** entra: n8n, e qualquer dependência ligada ao 
 ## 17. Status atual
 
 - **Fase:** documental (Fase 0).
-- **Código:** só a landing page comercial em `apps/site`, sem backend, e a demonstração do painel em `/sistema`, com dados fictícios. O produto ainda não tem código. O repositório anterior foi descontinuado e não é reaproveitado.
+- **Código:** só a landing page comercial em `apps/site`, sem backend, e a demonstração do sistema em `/sistema`, com o painel do Assessor e uma tela navegável para cada módulo, tudo com dados fictícios. O produto ainda não tem código. O repositório anterior foi descontinuado e não é reaproveitado.
 - **Próximo passo:** tomar as decisões de base (Fase 1), listadas em [CLAUDE.md](CLAUDE.md#12-decisões-pendentes).
 
 ## 18. Origem do projeto
@@ -359,5 +359,5 @@ Em 06/12/2026 o repositório anterior foi descontinuado. Este repositório recon
 | `README.md` | Visão oficial do produto (este arquivo). |
 | [`CLAUDE.md`](CLAUDE.md) | Memória operacional: regras, decisões confirmadas e pendentes, instruções para o desenvolvimento. |
 | [`docs/design-system.md`](docs/design-system.md) | Paleta e regras visuais da landing page. |
-| [`docs/demonstracao-sistema.md`](docs/demonstracao-sistema.md) | Escopo e regras da demonstração do painel (`/sistema`). |
+| [`docs/demonstracao-sistema.md`](docs/demonstracao-sistema.md) | Escopo e regras da demonstração do sistema (`/sistema`): Assessor e telas dos módulos. |
 | `apps/site` | Código da landing page e da demonstração. |

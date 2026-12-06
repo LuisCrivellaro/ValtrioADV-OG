@@ -16,14 +16,14 @@ import { clients } from '@/content/sistema-modulos';
         {clients.map((c, i) => (
           <li style={`--k:${i}`} data-q={`${c.name} ${c.cpf} ${c.phone} ${c.cases.map((x) => x.code).join(' ')} ${c.area}`.toLowerCase()}>
             <button type="button" class="sx-row" aria-pressed={i === 0 ? 'true' : 'false'} data-client={c.id}>
-              <span class="avatar size-9 text-[11px]">{c.initials}</span>
+              <span class="avatar size-9 text-[12px]">{c.initials}</span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-[14px] font-medium">{c.name}</span>
                 <span class="block truncate text-[12px] text-muted tabular">{c.cpf} · {c.phone}</span>
               </span>
               <span class="hidden flex-none text-right sm:block">
                 <span class="block text-[12px] tabular">{c.cases[0]?.code}</span>
-                <span class="block text-[11px] text-muted">{c.cases[0]?.stage}</span>
+                <span class="block text-[12px] text-muted">{c.cases[0]?.stage}</span>
               </span>
               <Icon name="ChevronRight" size={16} class="flex-none text-subtle" />
             </button>
@@ -69,7 +69,7 @@ import { clients } from '@/content/sistema-modulos';
                   <li class="sx-doc-row" style={`--k:${di}`}>
                     <Icon name="FileCheck2" size={15} class="text-accent" />
                     <span class="flex-1 text-[13px]">{d.name}</span>
-                    <span class="text-[11px] text-muted">{d.kind}</span>
+                    <span class="text-[12px] text-muted">{d.kind}</span>
                   </li>
                 ))}
               </ul>

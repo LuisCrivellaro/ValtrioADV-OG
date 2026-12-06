@@ -37,13 +37,13 @@ const last = (c: (typeof conversations)[number]) => c.messages.filter((m) => m.f
               <span class="min-w-0 flex-1">
                 <span class="flex items-center gap-2">
                   <span class="truncate text-[14px] font-medium">{c.name}</span>
-                  <span class="ml-auto flex-none text-[11px] text-muted tabular">{c.at}</span>
+                  <span class="ml-auto flex-none text-[12px] text-muted tabular">{c.at}</span>
                 </span>
                 <span class="mt-0.5 block truncate text-[13px] text-muted" data-conv-preview>{last(c)}</span>
                 <span class="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <span class:list={['sx-flag', urgencyTone[c.urgency]]}>{c.urgency}</span>
                   <span class="chip">{c.area}</span>
-                  <span class="inline-flex items-center gap-1 text-[11px] text-muted">
+                  <span class="inline-flex items-center gap-1 text-[12px] text-muted">
                     <Icon name={c.channel === 'E-mail' ? 'Mail' : 'MessageCircle'} size={12} />{c.channel}
                   </span>
                   {c.unread > 0 && <span class="sx-unread tabular" data-unread-badge>{c.unread}<span class="sr-only"> não lidas</span></span>}
@@ -70,7 +70,7 @@ const last = (c: (typeof conversations)[number]) => c.messages.filter((m) => m.f
               <div class="sx-seg" role="radiogroup" aria-label="Modo da assistente nesta conversa" data-mode style={`--i:${c.takenBy ? 0 : i === 3 ? 1 : 2}`} data-taken={c.takenBy ? '' : undefined}>
                 <span class="sx-seg-pill" aria-hidden="true"></span>
                 {modes.map((m, mi) => (
-                  <button type="button" role="radio" aria-checked={String(mi === (c.takenBy ? 0 : i === 3 ? 1 : 2))} data-mode-btn={m.id} data-i={mi}>{m.label}</button>
+                  <button type="button" role="radio" aria-checked={mi === (c.takenBy ? 0 : i === 3 ? 1 : 2) ? 'true' : 'false'} data-mode-btn={m.id} data-i={mi}>{m.label}</button>
                 ))}
               </div>
               <button type="button" class="sx-btn-soft" data-takeover aria-pressed={c.takenBy ? 'true' : 'false'}>
@@ -146,7 +146,7 @@ const last = (c: (typeof conversations)[number]) => c.messages.filter((m) => m.f
               <li class:list={['sx-check', d.ok ? 'is-ok' : 'is-missing']} style={`--k:${di}`}>
                 <Icon name={d.ok ? 'CircleCheck' : 'CircleDashed'} size={15} />
                 <span class="flex-1">{d.label}</span>
-                <span class="text-[11px]">{d.ok ? 'Recebido' : 'Falta'}</span>
+                <span class="text-[12px]">{d.ok ? 'Recebido' : 'Falta'}</span>
               </li>
             ))}
           </ul>

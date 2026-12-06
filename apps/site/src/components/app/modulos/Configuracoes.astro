@@ -60,7 +60,7 @@ const tabs = [
           <tbody>
             {members.map((m, i) => (
               <tr style={`--k:${i}`} data-q={`${m.name} ${m.role}`.toLowerCase()}>
-                <td><span class="flex items-center gap-2.5"><span class="avatar size-8 text-[11px]">{m.initials}</span>{m.name}</span></td>
+                <td><span class="flex items-center gap-2.5"><span class="avatar size-8 text-[12px]">{m.initials}</span>{m.name}</span></td>
                 <td>{m.role}</td>
                 <td>
                   {m.legal ? (
@@ -89,12 +89,12 @@ const tabs = [
           {toggles.map((t) => (
             <li class="sx-toggle-row">
               <span class="min-w-0 flex-1 text-[14px]" id={`tg-${t.id}`}>{t.label}</span>
-              {t.locked && <span class="inline-flex items-center gap-1 text-[11px] text-muted"><Icon name="LockKeyhole" size={12} />Regra fixa</span>}
+              {t.locked && <span class="inline-flex items-center gap-1 text-[12px] text-muted"><Icon name="LockKeyhole" size={12} />Regra fixa</span>}
               <button
                 type="button"
                 role="switch"
                 class:list={['sx-switch', t.on && 'is-on', t.locked && 'is-locked']}
-                aria-checked={String(t.on)}
+                aria-checked={t.on ? 'true' : 'false'}
                 aria-labelledby={`tg-${t.id}`}
                 disabled={t.locked}
                 data-toggle={t.label}
@@ -108,7 +108,7 @@ const tabs = [
         <p class="mt-1 text-[13px] text-muted">Pedidos a todo cliente depois da contratação. Cada escritório monta a sua lista.</p>
         <ul class="mt-4 grid gap-2" role="list">
           {baseDocs.map((d, i) => (
-            <li class="sx-doc-row" style={`--k:${i}`}><Icon name="FileCheck2" size={15} class="text-accent" /><span class="flex-1 text-[13px]">{d}</span><span class="text-[11px] text-muted">Obrigatório</span></li>
+            <li class="sx-doc-row" style={`--k:${i}`}><Icon name="FileCheck2" size={15} class="text-accent" /><span class="flex-1 text-[13px]">{d}</span><span class="text-[12px] text-muted">Obrigatório</span></li>
           ))}
         </ul>
         <button type="button" class="sx-btn-soft mt-3" data-demo-action="Adicionar documento-base"><Icon name="Plus" size={14} />Adicionar documento</button>
@@ -128,7 +128,7 @@ const tabs = [
             {auditLog.map((l, i) => (
               <tr style={`--k:${i}`} data-q={`${l.who} ${l.action} ${l.result}`.toLowerCase()}>
                 <td class="tabular text-muted">{l.at}</td>
-                <td><span class="block">{l.who}</span><span class="block text-[11px] text-muted">{l.role}</span></td>
+                <td><span class="block">{l.who}</span><span class="block text-[12px] text-muted">{l.role}</span></td>
                 <td class="sx-wrap">{l.action}</td>
                 <td><span class:list={['sx-result', l.result.startsWith('Falhou') ? 'is-fail' : 'is-ok']}>{l.result}</span></td>
               </tr>

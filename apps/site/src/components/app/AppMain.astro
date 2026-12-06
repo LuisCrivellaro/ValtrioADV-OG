@@ -24,7 +24,7 @@ const bars = (seed: number) => Array.from({ length: 12 }, (_, i) => 5 + ((i * 7 
         <p class="flex items-center gap-2 text-[13px] text-brand-100">
           <Icon name="Sun" size={15} /><span data-today>Quinta-feira</span>
         </p>
-        <h1 id="sx-hello-title" class="mt-2 text-[clamp(1.6rem,3vw,2.25rem)] font-medium leading-tight tracking-[-0.025em] text-white">
+        <h1 id="sx-hello-title" tabindex="-1" class="mt-2 text-[clamp(1.6rem,3vw,2.25rem)] font-medium leading-tight tracking-[-0.025em] text-white">
           <span data-greeting>Bom dia</span>, {office.user}
         </h1>
         <p class="mt-2 text-[15px] leading-[1.55] text-white/80">

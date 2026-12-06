@@ -2,94 +2,66 @@
  * Interação da demonstração do sistema (/sistema).
  * Tudo roda no navegador, com dados fictícios: nada é enviado, salvo ou aprovado de verdade.
  * A IA só coloca itens em "Preparado pela IA"; avançar para "Concluído" exige o clique em Aprovar.
+ *
+ * Cada módulo é uma seção [data-view]. O endereço (#atendimento, #producao…) escolhe qual aparece,
+ * para o link poder ser compartilhado e o botão voltar do navegador funcionar.
  */
-import { reducedMotion } from './motion-prefs';
 import { countUp } from './reveal';
+import { $, $$, audit, clock, easing, navCount, placeX, reduce, refreshEmpties, toast } from './sx/ui';
+import { initModules } from './sx/modulos';
 
 type Kpi = { label: string; value: number; note: string; tone?: string };
 type Incoming = { title: string; tag: string; code: string; who: string; feed: string; icon: string };
 
-const reduce = reducedMotion();
 const app = document.querySelector<HTMLElement>('[data-app]');
 const raw = document.getElementById('sx-data')?.textContent;
 
 if (app && raw) {
   const data = JSON.parse(raw) as { kpis: Record<string, Kpi[]>; incoming: Incoming[] };
-  const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
-  const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => Array.from(root.querySelectorAll<T>(sel));
-  const easing = 'cubic-bezier(0.16, 1, 0.3, 1)';
-  const clock = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-  /* Avisos ---------------------------------------------------------------- */
-  const toastBox = $('[data-toasts]');
-  const INFO =
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
-  function toast(message: string) {
-    if (!toastBox) return;
-    const el = document.createElement('div');
-    el.className = 'sx-toast';
-    el.innerHTML = `${INFO}<span></span>`;
-    el.querySelector('span')!.textContent = message;
-    toastBox.append(el);
-    while (toastBox.children.length > 3) toastBox.firstElementChild?.remove();
-    window.setTimeout(() => {
-      el.classList.add('is-out');
-      window.setTimeout(() => el.remove(), reduce ? 0 : 300);
-    }, 4600);
-  }
-
-  /* Pílulas deslizantes ---------------------------------------------------- */
-  function placeX(pill: HTMLElement | null, target: HTMLElement | null, instant = false) {
-    if (!pill || !target) return;
-    if (instant) pill.style.transition = 'none';
-    pill.style.width = `${target.offsetWidth}px`;
-    pill.style.transform = `translateX(${target.offsetLeft}px)`;
-    if (instant) {
-      void pill.offsetWidth;
-      pill.style.transition = '';
-    }
-  }
-  function placeY(pill: HTMLElement | null, target: HTMLElement | null, instant = false) {
-    if (!pill || !target) return;
-    const li = target.parentElement as HTMLElement;
-    if (instant) pill.style.transition = 'none';
-    pill.style.height = `${target.offsetHeight}px`;
-    pill.style.transform = `translateY(${li.offsetTop}px)`;
-    if (instant) {
-      void pill.offsetWidth;
-      pill.style.transition = '';
-    }
-  }
+  /* Telas ------------------------------------------------------------------- */
+  const views = $$('[data-view]');
+  const viewIds = new Set(views.map((v) => v.dataset.view!));
+  const viewEl = (id: string) => views.find((v) => v.dataset.view === id) ?? null;
+  let current = 'assessor';
+  const isAssessor = () => current === 'assessor';
 
   /* Menu lateral ------------------------------------------------------------ */
   const navPill = $('[data-nav-pill]');
   const navActive = () => $<HTMLElement>('.sx-nav-item[aria-current="page"]');
+  /** Posiciona a pílula do menu em relação ao <nav>, que contém os dois grupos (Operação e Ajustes). */
+  function placeNav(instant = false) {
+    const nav = navPill?.parentElement;
+    const target = navActive();
+    if (!navPill || !nav || !target || !target.offsetHeight) return;
+    const top = target.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+    if (instant) navPill.style.transition = 'none';
+    navPill.style.height = `${target.offsetHeight}px`;
+    navPill.style.transform = `translateY(${top}px)`;
+    if (instant) {
+      void navPill.offsetWidth;
+      navPill.style.transition = '';
+    }
+  }
+
   const openBtn = $<HTMLButtonElement>('[data-sidebar-open]');
   const setMenu = (open: boolean) => {
+    const wasOpen = app.classList.contains('is-menu');
     app.classList.toggle('is-menu', open);
     openBtn?.setAttribute('aria-expanded', String(open));
     if (open) {
       window.setTimeout(() => {
-        placeY(navPill, navActive(), true);
+        placeNav(true);
         navActive()?.focus();
       }, 60);
-    } else if (document.activeElement && $('[data-sidebar]')?.contains(document.activeElement)) {
+    } else if (wasOpen && document.activeElement && $('[data-sidebar]')?.contains(document.activeElement)) {
       openBtn?.focus();
     }
   };
   openBtn?.addEventListener('click', () => setMenu(true));
   $('[data-sidebar-close]')?.addEventListener('click', () => setMenu(false));
   $('[data-scrim]')?.addEventListener('click', () => setMenu(false));
-
-  $$<HTMLButtonElement>('[data-module]').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (b.dataset.module === 'assessor') {
-        setMenu(false);
-        return;
-      }
-      toast(`O módulo ${b.dataset.label} faz parte do produto, mas ainda não está nesta demonstração.`);
-    }),
-  );
+  $$<HTMLAnchorElement>('[data-module]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
 
   $$<HTMLElement>('[data-demo-action]').forEach((b) =>
     b.addEventListener('click', () => toast(`${b.dataset.demoAction}: disponível no produto. Aqui é só uma demonstração com dados fictícios.`)),
@@ -115,7 +87,7 @@ if (app && raw) {
   function placeNow() {
     const line = $('[data-now]');
     const items = $$('[data-agenda-item]');
-    if (!line || !items.length) return;
+    if (!line || !items.length || !items[0]!.offsetHeight) return;
     const d = new Date();
     let min = d.getHours() * 60 + d.getMinutes();
     // Fora do expediente, a demonstração usa um horário fictício para mostrar a linha do "agora".
@@ -137,14 +109,13 @@ if (app && raw) {
     line.style.top = `${top}px`;
     line.classList.add('is-on');
   }
-  placeNow();
   window.setInterval(placeNow, 60_000);
 
   /* Filtro por etapa -------------------------------------------------------- */
   const chipsPill = $('[data-chips-pill]');
   const chipBtns = $$<HTMLButtonElement>('[data-view-btn]');
-  let view = chipBtns[0]?.dataset.viewBtn ?? 'todos';
-  const boardOf = (id = view) => $<HTMLElement>(`[data-board="${id}"]`);
+  let stage = chipBtns[0]?.dataset.viewBtn ?? 'todos';
+  const boardOf = (id = stage) => $<HTMLElement>(`[data-board="${id}"]`);
 
   function setKpis(id: string, animate = true) {
     const list = data.kpis[id] ?? [];
@@ -172,19 +143,19 @@ if (app && raw) {
     card.classList.remove('is-bump');
     void card.offsetWidth;
     card.classList.add('is-bump');
-    const list = data.kpis[view];
+    const list = data.kpis[stage];
     const k = list?.find((_, i) => $$('[data-kpi]')[i] === card);
     if (k) k.value = next;
   }
 
   chipBtns.forEach((b) =>
     b.addEventListener('click', () => {
-      view = b.dataset.viewBtn ?? 'todos';
+      stage = b.dataset.viewBtn ?? 'todos';
       chipBtns.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
       placeX(chipsPill, b);
       b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-      $$('[data-board]').forEach((el) => (el.hidden = el.dataset.board !== view));
-      setKpis(view);
+      $$('[data-board]').forEach((el) => (el.hidden = el.dataset.board !== stage));
+      setKpis(stage);
       applySearch();
     }),
   );
@@ -233,6 +204,7 @@ if (app && raw) {
 
   /* Busca --------------------------------------------------------------------- */
   const search = $<HTMLInputElement>('[data-search]');
+  const searchLabel = $('.sx-search .sr-only');
   function refreshColumns(board: HTMLElement, bump?: HTMLElement) {
     $$('[data-col]', board).forEach((col) => {
       const cards = $$('[data-card]', col);
@@ -247,12 +219,22 @@ if (app && raw) {
       }
     });
   }
+  /** Fora do Assessor: esconde os itens [data-q] da tela ativa que não contêm o texto. */
+  function searchView(root: HTMLElement, q: string) {
+    $$('[data-q]', root).forEach((el) => el.toggleAttribute('data-hidden', !!q && !(el.dataset.q ?? '').includes(q)));
+    refreshEmpties(root);
+  }
   function applySearch() {
     const q = (search?.value ?? '').trim().toLowerCase();
+    if (!isAssessor()) {
+      const root = viewEl(current);
+      if (root) searchView(root, q);
+      return;
+    }
     $$('[data-card]').forEach((c) => c.toggleAttribute('data-hidden', !!q && !(c.dataset.search ?? '').includes(q)));
     let shown = 0;
     $$('[data-row]').forEach((r) => {
-      const hide = (view !== 'todos' && r.dataset.stage !== view) || (!!q && !(r.dataset.search ?? '').includes(q));
+      const hide = (stage !== 'todos' && r.dataset.stage !== stage) || (!!q && !(r.dataset.search ?? '').includes(q));
       r.toggleAttribute('data-hidden', hide);
       if (!hide) shown++;
     });
@@ -293,6 +275,9 @@ if (app && raw) {
   }
 
   const waitingEl = $('[data-waiting]');
+  const setWaiting = (delta: number) => {
+    if (waitingEl) waitingEl.textContent = String(Math.max(0, Number(waitingEl.textContent) + delta));
+  };
   const feed = $('[data-feed]');
   const feedTpl = $<HTMLTemplateElement>('#tpl-feed');
   const iconTpl = $<HTMLTemplateElement>('#tpl-icons');
@@ -324,9 +309,11 @@ if (app && raw) {
 
     if (target === 'adv') {
       adjustKpi('aprov', 1);
-      if (waitingEl) waitingEl.textContent = String(Number(waitingEl.textContent) + 1);
+      setWaiting(1);
+      navCount('aprovacoes', 1);
       toast('Enviado para a revisão de um advogado. Na demonstração, nada sai do navegador.');
       pushFeed(`Enviado para revisão: ${title}`, 'ListChecks');
+      audit(`Enviou para revisão: ${title}`, 'Registrado');
     } else {
       const done = $('[data-f="done"]', card);
       if (done) done.textContent = 'Aprovado por você agora';
@@ -334,13 +321,22 @@ if (app && raw) {
       void card.offsetWidth;
       card.classList.add('is-approved');
       adjustKpi('aprov', -1);
-      if (waitingEl) waitingEl.textContent = String(Math.max(0, Number(waitingEl.textContent) - 1));
+      setWaiting(-1);
+      navCount('aprovacoes', -1);
       toast('Aprovado (simulação). No sistema, a aprovação fica presa a esta versão: se o conteúdo mudar, volta para revisão.');
       pushFeed(`Você aprovou: ${title}`, 'ListChecks');
+      audit(`Aprovou no Assessor: ${title}`, 'Concluído');
     }
     // Mantém o foco num lugar previsível depois que o botão some.
     card.tabIndex = -1;
     card.focus({ preventScroll: true });
+  });
+
+  // Decisões tomadas na tela de Aprovações refletem no resumo e no indicador do Assessor.
+  document.addEventListener('sx:aprov', (e) => {
+    const delta = Number((e as CustomEvent<number>).detail) || 0;
+    setWaiting(delta);
+    adjustKpi('aprov', delta);
   });
 
   /* Simulação ao vivo: a IA prepara trabalho novo --------------------------------- */
@@ -389,17 +385,79 @@ if (app && raw) {
     pushFeed(item.feed, item.icon);
   }
   window.setInterval(() => {
-    if (running && !hovering && document.visibilityState === 'visible') arrive();
+    // A simulação só roda com o Assessor na tela.
+    if (running && !hovering && isAssessor() && document.visibilityState === 'visible') arrive();
   }, 7000);
+
+  /* Roteador por endereço -------------------------------------------------------- */
+  const shows = initModules();
+  const crumb = $('[data-crumb]');
+  const crumbIcons = $$('[data-crumb-icon]');
+  const labelOf = (id: string) => $<HTMLElement>(`[data-module="${id}"]`)?.dataset.label ?? id;
+
+  function showView(id: string, instant: boolean) {
+    if (id === 'assessor') {
+      placeX(chipsPill, $<HTMLElement>('[data-view-btn][aria-pressed="true"]'), instant);
+      placeX(tabsPill, $<HTMLElement>('[data-tab][aria-selected="true"]'), instant);
+      placeNow();
+    } else shows[id]?.(instant);
+  }
+
+  function go(id: string, opts: { instant?: boolean; focus?: boolean } = {}) {
+    const { instant = false, focus = true } = opts;
+    const root = viewEl(id);
+    if (!root) return;
+    const changed = id !== current;
+    current = id;
+
+    views.forEach((v) => (v.hidden = v !== root));
+    $$('[data-module]').forEach((a) => {
+      if (a.dataset.module === id) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    placeNav(instant);
+
+    const label = labelOf(id);
+    if (crumb) crumb.textContent = label;
+    crumbIcons.forEach((i) => (i.hidden = i.dataset.crumbIcon !== id));
+
+    // A busca vale só para a tela ativa: limpa o que sobrou da anterior.
+    const hint = root.dataset.searchHint ?? 'Buscar…';
+    if (search) {
+      search.placeholder = hint;
+      search.value = '';
+    }
+    if (searchLabel) searchLabel.textContent = hint.replace(/…$/, '');
+    $$('[data-q][data-hidden]').forEach((el) => el.removeAttribute('data-hidden'));
+    views.forEach((v) => refreshEmpties(v));
+    applySearch();
+
+    document.title = id === 'assessor' ? 'Demonstração do sistema · Valtrio ADV' : `${label} · Demonstração · Valtrio ADV`;
+
+    if (changed) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    if (focus) {
+      const heading = id === 'assessor' ? $('#sx-hello-title') : $(`#sx-${id}-title`);
+      heading?.focus({ preventScroll: true });
+    }
+    showView(id, instant);
+    setMenu(false);
+  }
+
+  const fromHash = () => decodeURIComponent(location.hash.slice(1));
+  window.addEventListener('hashchange', () => {
+    const id = fromHash();
+    // O link de pular conteúdo usa #conteudo: endereços que não são telas ficam como estão.
+    if (!id) go('assessor');
+    else if (viewIds.has(id)) go(id);
+  });
 
   /* Posições iniciais e redimensionamento --------------------------------------- */
   const layout = (instant: boolean) => {
-    placeY(navPill, navActive(), instant);
-    placeX(chipsPill, $<HTMLElement>('[data-view-btn][aria-pressed="true"]'), instant);
-    placeX(tabsPill, $<HTMLElement>('[data-tab][aria-selected="true"]'), instant);
-    placeNow();
+    placeNav(instant);
+    showView(current, instant);
   };
-  layout(true);
+  const start = fromHash();
+  go(viewIds.has(start) ? start : 'assessor', { instant: true, focus: false });
   document.fonts?.ready.then(() => layout(true));
   let rt = 0;
   window.addEventListener('resize', () => {
