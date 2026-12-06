@@ -1,0 +1,58 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { team } from '@/content/sistema';
+---
+
+<div class="sx-demo-strip" role="note">
+  <span class="flex min-w-0 items-center gap-2">
+    <span class="sx-demo-badge">Demonstração</span>
+    <span class="truncate">Dados fictícios.<span class="hidden md:inline"> Nada é enviado, salvo ou aprovado de verdade.</span></span>
+  </span>
+  <span class="flex flex-none items-center gap-1">
+    <button type="button" class="sx-strip-btn" aria-pressed="false" data-sim-toggle>
+      <Icon name="Pause" size={13} /><span class="sr-only sm:not-sr-only" data-sim-label>Pausar simulação</span>
+    </button>
+    <a href="/" class="sx-strip-btn"><Icon name="ArrowLeft" size={13} /><span class="hidden sm:inline">Voltar ao site</span></a>
+  </span>
+</div>
+
+<header class="sx-top">
+  <button type="button" class="sx-icon-btn sx-icon-btn--light lg:hidden" aria-label="Abrir menu" aria-controls="sx-sidebar" aria-expanded="false" data-sidebar-open>
+    <Icon name="Menu" size={18} />
+  </button>
+
+  <div class="hidden min-w-0 sm:block">
+    <p class="flex items-center gap-1.5 text-[12px] text-muted">
+      <Icon name="LayoutDashboard" size={13} />Assessor<Icon name="ChevronRight" size={12} />Visão do dia
+    </p>
+  </div>
+
+  <label class="sx-search" for="sx-search">
+    <Icon name="Search" size={16} class="flex-none text-muted" />
+    <span class="sr-only">Buscar nos casos</span>
+    <input
+      id="sx-search"
+      type="search"
+      placeholder="Buscar caso, cliente ou etapa…"
+      autocomplete="off"
+      spellcheck="false"
+      data-search
+    />
+    <kbd class="hidden rounded border border-line px-1.5 text-[11px] text-muted md:inline">/</kbd>
+  </label>
+
+  <div class="ml-auto flex items-center gap-2">
+    <div class="hidden -space-x-2 xl:flex" aria-label="Equipe online">
+      {Object.entries(team).slice(0, 4).map(([k, name]) => (
+        <span class="avatar size-8 text-[11px] ring-2 ring-canvas" title={name}>{k}</span>
+      ))}
+    </div>
+    <button type="button" class="sx-icon-btn sx-icon-btn--light relative" aria-label="Avisos: 3 novos" data-demo-action="Avisos">
+      <Icon name="Bell" size={18} />
+      <span class="sx-ping" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="btn sx-btn-accent h-10 min-h-10 px-3.5 text-[14px]" data-demo-action="Novo caso">
+      <Icon name="Plus" size={16} /><span class="hidden sm:inline">Novo caso</span>
+    </button>
+  </div>
+</header>

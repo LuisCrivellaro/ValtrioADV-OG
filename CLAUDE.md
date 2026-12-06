@@ -22,6 +22,7 @@ Detalhes de problema, público, proposta de valor, módulos, funcionalidades e r
 ## 2. Estado atual
 
 - **Fase 0, documental**, com uma exceção: a **landing page comercial** (`apps/site`), só frontend, feita a pedido do dono em 06/12/2026. O produto em si ainda não tem código nem stack escolhida.
+- Em 06/12/2026 a landing ganhou a página `/sistema`, uma demonstração navegável do painel Assessor com dados fictícios, a pedido do dono. Ela é só frontend e não define a stack nem o layout final do produto. Escopo em [`docs/demonstracao-sistema.md`](docs/demonstracao-sistema.md).
 - A landing não tem backend, login, banco de dados ou integração. O formulário da lista de lançamento só envia se `PUBLIC_LEAD_ENDPOINT` estiver configurado; sem isso, ele avisa que o envio não está ativo.
 - Este repositório é a **fonte oficial** do Valtrio ADV e começou do zero em 06/12/2026.
 - O repositório anterior (`LuisCrivellaro/ValtrioADV`) está **descontinuado**. Ele serve só para consultar ideias e regras de negócio, nunca como base de código.
@@ -163,7 +164,9 @@ Regras de documentação:
 | Local | Conteúdo |
 |---|---|
 | `apps/site` | Landing page (Astro). Seções em `src/components/sections`, textos em `src/content`, tokens em `src/styles/global.css`. |
+| `apps/site/src/pages/sistema.astro` | Demonstração do painel. Componentes em `src/components/app`, dados fictícios em `src/content/sistema.ts`, estilos em `src/styles/app.css`, interações em `src/scripts/sistema.ts`. |
 | `docs/design-system.md` | Paleta, mapeamento de cores do template, contraste e exceções. |
+| `docs/demonstracao-sistema.md` | Escopo, áreas e regras da demonstração `/sistema`. |
 
 Comandos na raiz: `npm install`, `npm run dev` (porta 4321), `npm run build` (verificação de tipos e build estático em `apps/site/dist`).
 

@@ -1,0 +1,50 @@
+---
+/*
+ * Demonstração do sistema: painel do Assessor com dados fictícios.
+ * Escopo e regras: docs/demonstracao-sistema.md.
+ */
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/ui/Icon.astro';
+import AppSidebar from '@/components/app/AppSidebar.astro';
+import AppTopbar from '@/components/app/AppTopbar.astro';
+import AppMain from '@/components/app/AppMain.astro';
+import AppAside from '@/components/app/AppAside.astro';
+import { views } from '@/content/dashboard';
+import { incoming } from '@/content/sistema';
+import '@/styles/app.css';
+
+const data = {
+  kpis: Object.fromEntries(views.map((v) => [v.id, v.kpis])),
+  incoming,
+};
+const feedIcons = [...new Set(incoming.map((i) => i.icon))];
+---
+
+<Base
+  title="Demonstração do sistema · Valtrio ADV"
+  description="Explore o painel do Assessor do Valtrio ADV: prazos, aprovações e casos por etapa, com dados fictícios."
+>
+  <div class="sx" data-app>
+    <AppSidebar />
+    <div class="sx-scrim" aria-hidden="true" data-scrim></div>
+
+    <div class="sx-shell">
+      <AppTopbar />
+      <main id="conteudo" class="sx-body">
+        <AppMain />
+        <AppAside />
+      </main>
+    </div>
+
+    <div class="sx-toasts" aria-live="polite" data-toasts></div>
+  </div>
+
+  <template id="tpl-icons">
+    {feedIcons.map((n) => <span data-icon={n}><Icon name={n} size={14} /></span>)}
+  </template>
+  <script type="application/json" id="sx-data" set:html={JSON.stringify(data)} />
+</Base>
+
+<script>
+  import '@/scripts/sistema';
+</script>

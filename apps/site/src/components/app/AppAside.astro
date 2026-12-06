@@ -1,0 +1,72 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { agenda, activity, byStage } from '@/content/sistema';
+const max = Math.max(...byStage.map((s) => s.value));
+---
+
+<aside class="sx-aside" aria-label="Resumo lateral">
+  <!-- Agenda -->
+  <section class="sx-panel" aria-labelledby="sx-agenda-title" data-enter style="--d:300">
+    <div class="flex items-center justify-between">
+      <h2 id="sx-agenda-title" class="text-[16px] font-medium">Agenda de hoje</h2>
+      <span class="chip"><span class="tabular">{agenda.length}</span>&nbsp;compromissos</span>
+    </div>
+    <ol class="sx-agenda mt-4" role="list" data-agenda>
+      <span class="sx-now" aria-hidden="true" data-now><i></i><span>agora</span></span>
+      {agenda.map((a, i) => (
+        <li class="sx-agenda-item" data-agenda-item data-start={a.time} data-end={a.end} style={`--k:${i}`}>
+          <span class="tabular text-[12px] text-muted">{a.time}</span>
+          <span class="sx-agenda-dot" aria-hidden="true"></span>
+          <span class="min-w-0">
+            <span class="block truncate text-[14px] font-medium">{a.title}</span>
+            <span class="mt-0.5 flex items-center gap-1 text-[12px] text-muted"><Icon name={a.icon} size={12} />{a.kind}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Atividade ao vivo -->
+  <section class="sx-panel" aria-labelledby="sx-feed-title" data-enter style="--d:380">
+    <div class="flex items-center justify-between">
+      <h2 id="sx-feed-title" class="text-[16px] font-medium">Atividade</h2>
+      <span class="sx-live"><span class="sx-live-dot" aria-hidden="true"></span>Ao vivo</span>
+    </div>
+    <ul class="sx-feed mt-3" role="list" aria-live="polite" data-feed>
+      {activity.map((a) => (
+        <li class="sx-feed-item">
+          <span class="sx-feed-icon" aria-hidden="true"><Icon name={a.icon} size={14} /></span>
+          <span class="min-w-0 flex-1 text-[13px] leading-[1.45]">{a.text}</span>
+          <span class="tabular text-[11px] text-muted">{a.when}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Casos por etapa -->
+  <section class="sx-panel" aria-labelledby="sx-stage-title" data-enter style="--d:460">
+    <div class="flex items-center justify-between">
+      <h2 id="sx-stage-title" class="text-[16px] font-medium">Casos por etapa</h2>
+      <span class="tabular text-[12px] text-muted">{byStage.reduce((a, s) => a + s.value, 0)} ativos</span>
+    </div>
+    <ul class="mt-4 grid gap-2.5" role="list" data-inview>
+      {byStage.map((s, i) => (
+        <li class="sx-stage" style={`--w:${s.value / max};--k:${i}`}>
+          <span class="flex items-center justify-between text-[12px]">
+            <span class="text-ink-2">{s.label}</span>
+            <span class="tabular font-medium">{s.value}</span>
+          </span>
+          <span class="sx-stage-bar" aria-hidden="true"><i></i></span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</aside>
+
+<template id="tpl-feed">
+  <li class="sx-feed-item is-new">
+    <span class="sx-feed-icon" aria-hidden="true"><Icon name="Sparkles" size={14} /></span>
+    <span class="min-w-0 flex-1 text-[13px] leading-[1.45]" data-f="text"></span>
+    <span class="tabular text-[11px] text-muted" data-f="when">agora</span>
+  </li>
+</template>

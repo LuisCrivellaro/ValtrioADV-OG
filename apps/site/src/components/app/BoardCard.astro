@@ -1,0 +1,29 @@
+---
+/**
+ * Cartão do quadro. As ações aparecem conforme a coluna em que ele está:
+ * Preparado pela IA → "Enviar para revisão"; Aguardando advogado → "Aprovar".
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { team } from '@/content/sistema';
+import type { Card } from '@/content/dashboard';
+
+interface Props { card?: Card; index?: number }
+const { card, index = 0 } = Astro.props;
+const c = card ?? { title: '', tag: '', code: '', who: '' };
+const tone = c.tone === 'alert' ? 'chip-alert' : c.tone === 'neutral' ? 'chip-neutral' : '';
+---
+
+<li class="sx-card" style={`--k:${index}`} data-card data-search={`${c.title} ${c.tag} ${c.code ?? ''} ${team[c.who] ?? ''}`.toLowerCase()}>
+  <span class="sx-card-flag" aria-hidden="true"><Icon name="Sparkles" size={11} />Novo</span>
+  <p class="text-[14px] font-medium leading-snug" data-f="title">{c.title}</p>
+  <p class="mt-2.5 flex items-center gap-1.5">
+    <span class:list={['chip', tone]} data-f="tag">{c.tag}</span>
+    <span class="tabular text-[11px] text-muted" data-f="code">{c.code}</span>
+    <span class="avatar ml-auto size-6 text-[10px]" title={team[c.who]} data-f="who">{c.who}</span>
+  </p>
+  <div class="sx-card-actions">
+    <button type="button" class="sx-act sx-act--review" data-act="review"><Icon name="Send" size={13} />Enviar para revisão</button>
+    <button type="button" class="sx-act sx-act--approve" data-act="approve"><Icon name="Check" size={14} />Aprovar</button>
+    <span class="sx-act-done"><Icon name="CircleCheck" size={14} /><span data-f="done">Concluído</span></span>
+  </div>
+</li>

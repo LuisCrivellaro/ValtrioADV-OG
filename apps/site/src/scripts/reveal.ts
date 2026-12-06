@@ -9,7 +9,7 @@ import { reducedMotion } from './motion-prefs';
 
 const reduce = reducedMotion();
 
-function countUp(el: HTMLElement) {
+export function countUp(el: HTMLElement) {
   const target = Number(el.dataset.count ?? 0);
   const decimals = Number(el.dataset.decimals ?? 0);
   const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });

@@ -1,0 +1,172 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import BoardCard from './BoardCard.astro';
+import { views } from '@/content/dashboard';
+import { office, day, cases, deadlines, team } from '@/content/sistema';
+
+const colIds = ['ia', 'adv', 'done'] as const;
+const colIcons = ['Sparkles', 'UserCheck', 'CircleCheck'];
+const first = views[0]!;
+const kpiIcons = ['AlarmClock', 'BadgeCheck', 'MessageCircle', 'ScanSearch'];
+const kpiKeys = ['fatais', 'aprov', 'msgs', 'aud'];
+const ring = 2 * Math.PI * 34;
+const bars = (seed: number) => Array.from({ length: 12 }, (_, i) => 5 + ((i * 7 + seed * 11) % 17));
+---
+
+<div class="sx-main-col">
+  <!-- Resumo do dia -->
+  <section class="sx-hello" aria-labelledby="sx-hello-title" data-enter style="--d:80">
+    <div class="sx-orb sx-orb--a" aria-hidden="true"></div>
+    <div class="sx-orb sx-orb--b" aria-hidden="true"></div>
+    <div class="sx-grid-lines" aria-hidden="true"></div>
+    <div class="relative flex flex-wrap items-center justify-between gap-6">
+      <div class="min-w-0 max-w-[52ch]">
+        <p class="flex items-center gap-2 text-[13px] text-brand-100">
+          <Icon name="Sun" size={15} /><span data-today>Quinta-feira</span>
+        </p>
+        <h1 id="sx-hello-title" class="mt-2 text-[clamp(1.6rem,3vw,2.25rem)] font-medium leading-tight tracking-[-0.025em] text-white">
+          <span data-greeting>Bom dia</span>, {office.user}
+        </h1>
+        <p class="mt-2 text-[15px] leading-[1.55] text-white/80">
+          <span class="tabular" data-count={day.moved}>{day.moved}</span> casos andaram desde ontem.{' '}
+          <strong class="font-medium text-white"><span class="tabular" data-waiting>{day.waiting}</span> esperam a sua aprovação.</strong>
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button type="button" class="btn btn-light h-10 min-h-10 text-[14px]" data-goto-approvals>
+            <Icon name="BadgeCheck" size={16} />Ver o que espera por mim
+          </button>
+          <button type="button" class="btn btn-ghost-dark h-10 min-h-10 text-[14px]" data-goto-tab="prazos">
+            <Icon name="AlarmClock" size={16} />Prazos da semana
+          </button>
+        </div>
+      </div>
+
+      <div class="sx-ring" role="img" aria-label={`${day.done} de ${day.total} tarefas do dia concluídas`}>
+        <svg viewBox="0 0 80 80" width="132" height="132" aria-hidden="true">
+          <circle cx="40" cy="40" r="34" class="sx-ring-track" />
+          <circle cx="40" cy="40" r="34" class="sx-ring-bar" style={`--len:${ring};--val:${ring * (1 - day.done / day.total)}`} />
+        </svg>
+        <span class="sx-ring-text">
+          <span class="tabular text-[28px] font-medium leading-none text-white"><span data-count={day.done}>{day.done}</span>/{day.total}</span>
+          <span class="mt-1 text-[11px] text-white/70">tarefas do dia</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filtro por etapa -->
+  <div class="sx-chips" role="group" aria-label="Filtrar por etapa do caso" data-enter style="--d:160" data-chips>
+    <span class="sx-chips-pill" aria-hidden="true" data-chips-pill></span>
+    {views.map((v, i) => (
+      <button type="button" class="sx-chip" aria-pressed={i === 0 ? 'true' : 'false'} data-view-btn={v.id}>
+        <Icon name={v.icon} size={15} />{v.label}<span class="sx-chip-count tabular">{v.count}</span>
+      </button>
+    ))}
+  </div>
+
+  <!-- Indicadores -->
+  <div class="sx-kpis" data-kpis>
+    {first.kpis.map((k, i) => (
+      <article class:list={['sx-kpi', i === 1 && 'sx-kpi--accent', i === 0 && 'sx-kpi--alert']} data-enter style={`--d:${220 + i * 70}`} data-kpi={kpiKeys[i]}>
+        <div class="flex items-start justify-between gap-2">
+          <p class="sx-kpi-label">{k.label}</p>
+          <span class="sx-kpi-icon" aria-hidden="true"><Icon name={kpiIcons[i]!} size={16} /></span>
+        </div>
+        <p class="mt-3 flex items-baseline gap-2">
+          <span class="sx-kpi-value tabular" data-kpi-value data-count={k.value}>{k.value}</span>
+          <span class="sx-kpi-note" data-kpi-note>{k.note}</span>
+        </p>
+        <span class="sx-spark" aria-hidden="true">
+          {bars(i + 2).map((h, j) => <i style={`--h:${h}px;--j:${j}`}></i>)}
+        </span>
+      </article>
+    ))}
+  </div>
+
+  <!-- Trabalho: quadro, lista e prazos -->
+  <section class="sx-panel" aria-labelledby="sx-work-title" data-enter style="--d:520">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 id="sx-work-title" class="text-[18px] font-medium tracking-[-0.015em]">Fila de trabalho</h2>
+        <p class="mt-0.5 text-[13px] text-muted">A IA prepara. Você revisa e aprova.</p>
+      </div>
+      <div class="sx-tabs" role="tablist" aria-label="Modo de visualização" data-tabs>
+        <span class="sx-tabs-pill" aria-hidden="true" data-tabs-pill></span>
+        <button type="button" role="tab" id="tab-quadro" aria-controls="panel-quadro" aria-selected="true" data-tab="quadro"><Icon name="Columns3" size={15} />Quadro</button>
+        <button type="button" role="tab" id="tab-lista" aria-controls="panel-lista" aria-selected="false" tabindex="-1" data-tab="lista"><Icon name="List" size={15} />Lista</button>
+        <button type="button" role="tab" id="tab-prazos" aria-controls="panel-prazos" aria-selected="false" tabindex="-1" data-tab="prazos"><Icon name="AlarmClock" size={15} />Prazos</button>
+      </div>
+    </div>
+
+    <!-- Quadro -->
+    <div id="panel-quadro" role="tabpanel" aria-labelledby="tab-quadro" class="sx-tabpanel" data-panel="quadro">
+      {views.map((v, vi) => (
+        <div class="sx-board" data-board={v.id} hidden={vi !== 0}>
+          {v.columns.map((col, ci) => (
+            <section class="sx-col" data-col={colIds[ci]} aria-label={col.title}>
+              <header class="sx-col-head">
+                <span class="flex items-center gap-2">
+                  <span class="sx-col-icon"><Icon name={colIcons[ci]!} size={14} /></span>
+                  {col.title}
+                </span>
+                <span class="sx-col-count tabular" data-col-count>{col.cards.length}</span>
+              </header>
+              <ul class="sx-col-list" role="list" data-col-list>
+                {col.cards.map((c, k) => <BoardCard card={c} index={k} />)}
+              </ul>
+              <p class="sx-col-empty">Nada por aqui.</p>
+            </section>
+          ))}
+        </div>
+      ))}
+    </div>
+
+    <!-- Lista -->
+    <div id="panel-lista" role="tabpanel" aria-labelledby="tab-lista" class="sx-tabpanel" data-panel="lista" hidden>
+      <div class="sx-table-wrap">
+        <table class="sx-table">
+          <thead>
+            <tr><th scope="col">Caso</th><th scope="col">Cliente</th><th scope="col">Etapa</th><th scope="col">Responsável</th><th scope="col">Próximo passo</th><th scope="col">Situação</th></tr>
+          </thead>
+          <tbody>
+            {cases.map((r, i) => (
+              <tr data-row data-stage={r.stageId} data-search={`${r.code} ${r.client} ${r.stage} ${r.status} ${team[r.who] ?? ''}`.toLowerCase()} style={`--k:${i}`}>
+                <td class="tabular font-medium">{r.code}</td>
+                <td>{r.client}</td>
+                <td>{r.stage}</td>
+                <td><span class="flex items-center gap-2"><span class="avatar size-6 text-[10px]">{r.who}</span>{team[r.who]}</span></td>
+                <td class="tabular">{r.next}</td>
+                <td><span class:list={['chip', r.tone === 'alert' ? 'chip-alert' : r.tone === 'neutral' ? 'chip-neutral' : '']}>{r.status}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="sx-table-empty" data-table-empty hidden>Nenhum caso encontrado.</p>
+      </div>
+    </div>
+
+    <!-- Prazos -->
+    <div id="panel-prazos" role="tabpanel" aria-labelledby="tab-prazos" class="sx-tabpanel" data-panel="prazos" hidden>
+      <ol class="sx-deadlines" role="list">
+        {deadlines.map((d, i) => (
+          <li class="sx-deadline" style={`--k:${i};--fill:${Math.max(0.08, 1 - d.days / 14)}`}>
+            <span class:list={['sx-days', d.fatal && 'is-fatal']}>
+              <span class="tabular text-[22px] font-medium leading-none">{d.days}</span>
+              <span class="text-[11px]">{d.days === 1 ? 'dia' : 'dias'}</span>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="text-[14px] font-medium">{d.title}</span>
+                {d.fatal && <span class="chip chip-alert"><Icon name="TriangleAlert" size={11} />Prazo fatal</span>}
+              </span>
+              <span class="mt-1 block text-[12px] text-muted"><span class="tabular">{d.code}</span> · {team[d.who]}</span>
+              <span class="sx-deadline-bar" aria-hidden="true"><i></i></span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</div>
+
+<template id="tpl-card"><BoardCard /></template>

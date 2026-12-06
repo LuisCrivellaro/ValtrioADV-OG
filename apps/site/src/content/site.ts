@@ -16,6 +16,7 @@ export const site = {
 export type NavItem = { label: string; href: string; description?: string; icon?: string };
 
 export const productMenu: NavItem[] = [
+  { label: 'Ver o sistema', href: '/sistema', description: 'Demonstração do painel, com dados fictícios', icon: 'MonitorPlay' },
   { label: 'Como funciona', href: '#como-funciona', description: 'Um caso do primeiro contato ao protocolo', icon: 'Route' },
   { label: 'Módulos', href: '#modulos', description: 'Atendimento, produção, auditoria e mais', icon: 'LayoutGrid' },
   { label: 'Integrações', href: '#integracoes', description: 'Mensagens, agenda, arquivos e assinatura', icon: 'Plug' },
