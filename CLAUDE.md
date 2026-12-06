@@ -21,12 +21,14 @@ Detalhes de problema, público, proposta de valor, módulos, funcionalidades e r
 
 ## 2. Estado atual
 
-- **Fase 0, documental**, com uma exceção: a **landing page comercial** (`apps/site`), só frontend, feita a pedido do dono em 06/12/2026. O produto em si ainda não tem código nem stack escolhida.
+- **Fase 1 concluída em 06/12/2026**: stack, hospedagem, modelo de multi-escritório, papéis, assinatura visual e provedor de IA estão decididos (seção 11 e [`docs/decisoes/`](docs/decisoes/)). Só a tipografia do produto ficou para as primeiras telas.
+- **Landing page comercial** (`apps/site`), só frontend, feita a pedido do dono em 06/12/2026.
 - Em 06/12/2026 a landing ganhou a página `/sistema`, uma demonstração navegável com dados fictícios, a pedido do dono. No mesmo dia ela passou a ter, além do painel do Assessor, uma tela para cada módulo do menu (Atendimento, Clientes, Produção, Aprovações, Auditoria, Protocolo, Andamentos, Treinamento de IA, Integrações e Configurações), cada uma com endereço próprio (`/sistema#modulo`). É só frontend, toda ação é simulada e ela não define a stack, o layout nem as telas finais do produto. Escopo em [`docs/demonstracao-sistema.md`](docs/demonstracao-sistema.md).
 - A landing não tem backend, login, banco de dados ou integração. O formulário da lista de lançamento só envia se `PUBLIC_LEAD_ENDPOINT` estiver configurado; sem isso, ele avisa que o envio não está ativo.
 - Este repositório é a **fonte oficial** do Valtrio ADV e começou do zero em 06/12/2026.
 - O repositório anterior (`LuisCrivellaro/ValtrioADV`) está **descontinuado**. Ele serve só para consultar ideias e regras de negócio, nunca como base de código.
-- Próximo passo: resolver as decisões de base da [seção 12](#12-decisões-pendentes) com o dono do projeto antes de escrever código.
+- **Fase 2, fundação:** especificação em [`docs/modulos/fundacao.md`](docs/modulos/fundacao.md), **aprovada pelo dono em 06/12/2026**. Detalhes técnicos em [0007](docs/decisoes/0007-detalhes-tecnicos-da-fundacao.md).
+- **Código da fundação, primeira parte (06/12/2026):** regras puras em `packages/dominio` e banco em `packages/db` (migrações, RLS, funções e testes contra o Supabase local). Ainda não há telas nem `apps/web`. O que está feito e o que falta estão na seção 12 da [especificação](docs/modulos/fundacao.md#12-estado-da-implementação). Próximo passo: `apps/web` com login, segundo fator e as telas de Configurações.
 
 ## 3. Regras invioláveis
 
@@ -134,8 +136,8 @@ As diretrizes abaixo são **requisitos** (vêm das regras do projeto). As tecnol
 ## 9. Diretrizes de UX/UI
 
 - O Valtrio ADV é um **app de operação**: usado o dia inteiro, denso e rápido. A ambição visual aparece como precisão e contenção, sem gradientes, sombras fortes ou decoração.
-- Identidade visual **própria e original**, ainda não definida (ver seção 12).
-- Toda decisão humana (aprovado, aguardando, vencido) tem uma marca visual clara de estado. As duas propostas visuais anteriores convergiram num elemento de "selo" ou "carimbo" para isso; é uma boa candidata a assinatura visual, a confirmar.
+- Identidade visual **própria e original**: paleta do dono, tema escuro por padrão e o **carimbo** como assinatura visual ([decisão 0005](docs/decisoes/0005-identidade-visual.md)). A tipografia definitiva ainda está pendente (seção 12); até lá, Inter.
+- Toda decisão humana (aprovado, aguardando, ajustar, recusado, vencido) é marcada por um carimbo, sempre com texto e ícone.
 - Estado nunca indicado só por cor: sempre texto ou ícone junto.
 - Contraste mínimo de 4,5:1 para texto; tamanho mínimo de 12 px.
 - Números comparáveis (prazos, CPF, CNJ, valores) com algarismos de largura fixa.
@@ -145,7 +147,7 @@ As diretrizes abaixo são **requisitos** (vêm das regras do projeto). As tecnol
 
 ## 10. Organização do projeto
 
-**Documentação** (estrutura proposta; crie as pastas quando forem necessárias):
+**Documentação** (crie as pastas que ainda não existem quando forem necessárias):
 
 | Local | Conteúdo |
 |---|---|
@@ -159,16 +161,24 @@ Regras de documentação:
 - Ao confirmar uma decisão, mova-a da seção 12 para a seção 11, com data.
 - Ao definir ou implementar uma funcionalidade, atualize o README e a documentação do módulo.
 
-**Código:** a estrutura do produto será definida junto com a stack. Até lá, o único código é a landing page:
+**Código:** estrutura na [decisão 0007](docs/decisoes/0007-detalhes-tecnicos-da-fundacao.md). `apps/web` e `packages/ui` ainda não existem.
+
+| Local | Conteúdo |
+|---|---|
+| `packages/dominio` | Regras de negócio puras (papéis, permissões, equipe, convites, filiais). A matriz de permissões em `src/papeis.ts` é a fonte de verdade. Testes em `test/`. |
+| `packages/db` | Supabase local: `supabase/config.jsonc`, migrações em `supabase/migrations`, testes do banco em `test/` (cada teste roda numa transação desfeita no fim). Tabela nova de escritório precisa de `escritorio_id`, RLS e entrada na lista do teste de isolamento. Alterações só por funções que conferem permissão e gravam o log. |
+
+Landing page:
 
 | Local | Conteúdo |
 |---|---|
 | `apps/site` | Landing page (Astro). Seções em `src/components/sections`, textos em `src/content`, tokens em `src/styles/global.css`. |
 | `apps/site/src/pages/sistema.astro` | Demonstração do sistema. Assessor em `src/components/app`; telas dos módulos em `src/components/app/modulos`. Dados fictícios em `src/content/sistema.ts` e `src/content/sistema-modulos.ts`. Estilos em `src/styles/app.css` (casca e Assessor) e `src/styles/app-modulos.css` (telas dos módulos). Interações em `src/scripts/sistema.ts` (roteador por endereço, busca e Assessor) e `src/scripts/sx/` (utilitários em `ui.ts`, telas em `modulos.ts`). |
+| `docs/modulos/fundacao.md` | Especificação da Fase 2: escritórios, filiais, contas, vínculos, papéis, configurações, log de auditoria e área da plataforma. |
 | `docs/design-system.md` | Paleta, mapeamento de cores do template, contraste e exceções. |
 | `docs/demonstracao-sistema.md` | Escopo, telas e regras da demonstração `/sistema`. |
 
-Comandos na raiz: `npm install`, `npm run dev` (porta 4321), `npm run build` (verificação de tipos e build estático em `apps/site/dist`).
+Comandos na raiz: `npm install`; `npm run dev` (landing, porta 4321); `npm run build`; `npm run check` (tipos de todos os pacotes); `npm run db:start` (sobe o Supabase local; precisa do Docker aberto) e `npm run db:reset` (recria o banco a partir das migrações); `npm test` (domínio e banco; o banco precisa estar no ar).
 
 ## 11. Decisões confirmadas
 
@@ -185,44 +195,51 @@ Comandos na raiz: `npm install`, `npm run dev` (porta 4321), `npm run build` (ve
 | 01/11/2026 | O produto roda nas contas do próprio projeto, sem depender de serviços pagos da plataforma Lovable usada no sistema de origem. | Decisão do dono registrada no repositório anterior |
 | 06/12/2026 | **Reconstrução do zero** em repositório novo. O repositório anterior está descontinuado. | Prompt mestre |
 | 06/12/2026 | Primeira entrega é documental: README e CLAUDE.md antes de qualquer código. | Prompt mestre |
-| 06/12/2026 | **Landing page comercial** em `apps/site`, com Astro, Tailwind CSS v4 e TypeScript, em workspaces npm. Vale só para o site; não define a stack do produto (seção 12, item 1). | Pedido do dono (prompt de front-end) |
+| 06/12/2026 | **Landing page comercial** em `apps/site`, com Astro, Tailwind CSS v4 e TypeScript, em workspaces npm. Vale só para o site; a stack do produto é outra decisão (abaixo). | Pedido do dono (prompt de front-end) |
 | 06/12/2026 | Landing baseada na estrutura do template **Metrivo**, sem redesenho; só as cores mudam. | Adendo obrigatório do dono |
 | 06/12/2026 | **Paleta de cores** da referência do dono (Pin 1117385357585818553): `#03195b`, `#0b2cb1`, `#1951fc`, `#3781fc`, `#6ab9fe`, `#cbe9fd` sobre preto. Mapeamento em [`docs/design-system.md`](docs/design-system.md). | Adendo obrigatório do dono |
+| 06/12/2026 | **Stack do produto:** TypeScript em tudo; Next.js na aplicação web, com as funções de servidor como fronteira; Supabase (PostgreSQL com RLS, autenticação e armazenamento privado); worker Node separado para tarefas longas; regras de negócio em pacotes TypeScript puros; provedores atrás de adaptadores. [0001](docs/decisoes/0001-stack-do-produto.md) | Dono, Fase 1 |
+| 06/12/2026 | **Hospedagem:** Vercel (funções na região de São Paulo), Supabase em São Paulo e worker em plataforma gerenciada de contêineres. Ambientes: local, homologação e produção, cada um com projeto e segredos próprios. [0002](docs/decisoes/0002-hospedagem-e-ambientes.md) | Dono, Fase 1 |
+| 06/12/2026 | **Multi-escritório:** banco compartilhado com `escritorio_id` em toda tabela de negócio e isolamento por RLS. **Filial** é uma unidade opcional dentro do escritório, para organizar e restringir a visão; não é fronteira de assinatura. [0003](docs/decisoes/0003-modelo-multi-escritorio.md) | Dono, Fase 1 |
+| 06/12/2026 | **Papéis:** padrão no lançamento (Administrador, Advogado responsável, Advogado, Atendente, Operações); "papel jurídico" é atributo do papel e só ele aprova; pessoa pode acumular papéis; papéis personalizados ficam para depois. [0004](docs/decisoes/0004-papeis-e-permissoes.md) | Dono, Fase 1 |
+| 06/12/2026 | **Identidade visual:** o carimbo é a assinatura visual do produto; tema escuro por padrão com o azul do Valtrio. Tipografia segue pendente. [0005](docs/decisoes/0005-identidade-visual.md) | Dono, Fase 1 |
+| 06/12/2026 | **IA:** Anthropic (Claude) como provedor principal, atrás de adaptador. O consumo é pago pela plataforma e incluído no plano, com cota mensal por escritório e pacotes extras. [0006](docs/decisoes/0006-provedor-e-custo-de-ia.md) | Dono, Fase 1 |
+| 06/12/2026 | **Entrada de escritórios na Fase 2:** criados por um operador da plataforma numa área interna mínima, que convida o primeiro Administrador. Autocadastro fica para a fase comercial. [Fundação](docs/modulos/fundacao.md) | Dono, especificação da Fase 2 |
+| 06/12/2026 | **Login:** e-mail e senha com verificação em duas etapas (aplicativo autenticador) **obrigatória para todos**; sem ela, nenhum dado de escritório é acessível. [Fundação](docs/modulos/fundacao.md) | Dono, especificação da Fase 2 |
+| 06/12/2026 | **Conta com vários escritórios:** uma conta pode ter vínculos com mais de um escritório, com escolha e troca do escritório ativo. [Fundação](docs/modulos/fundacao.md) | Dono, especificação da Fase 2 |
+| 06/12/2026 | **Filiais:** por padrão só organizam e filtram; o Administrador pode restringir um membro às filiais dele. A filial nunca amplia acesso. [Fundação](docs/modulos/fundacao.md) | Dono, especificação da Fase 2 |
+| 06/12/2026 | **Detalhes técnicos da fundação:** Tailwind CSS v4 + shadcn/ui; Vitest (regras e RLS contra o Supabase local) e Playwright; Resend para e-mail transacional, atrás de adaptador; npm workspaces + Turborepo com `apps/web`, `packages/dominio`, `packages/db` e `packages/ui`. [0007](docs/decisoes/0007-detalhes-tecnicos-da-fundacao.md) | Dono, Fase 2 |
 
 ## 12. Decisões pendentes
 
-Agrupadas por prioridade proposta. As da Fase 1 bloqueiam o início do código.
+Agrupadas por prioridade proposta. As decisões de base (Fase 1) já foram tomadas e estão na seção 11.
 
-**Fase 1 — antes do primeiro código**
-1. **Stack:** linguagem, framework de frontend, backend, banco de dados, autenticação. (Referência anterior: React, TypeScript, Tailwind, shadcn/ui, Supabase. Precisa ser reavaliada, não herdada.)
-2. **Hospedagem** e ambientes (desenvolvimento, homologação, produção).
-3. **Modelo de multi-escritório:** banco compartilhado com isolamento por linha, esquema por escritório ou banco por escritório; existência de **filiais** dentro de um escritório (um protótipo anterior previa escritório e filial).
-4. **Modelo de papéis e permissões** genérico. Os papéis anteriores (advogada sênior, advogado júnior, atendente, operações, administrador) eram de um escritório só; definir papéis padrão e se o escritório pode criar os próprios.
-5. **Identidade visual:** as cores já estão definidas (seção 11); faltam tipografia definitiva do produto e assinatura visual. A landing usa Inter, herdada do template. Houve duas propostas divergentes no projeto anterior (uma clara, inspirada em cartório e carimbo; outra escura, com selo de aprovação), nenhuma aprovada para o produto final.
-6. **Provedor(es) de IA** para a assistente e para os agentes jurídicos, e quem paga o consumo (plataforma ou escritório).
+**Fase 2 — fundação**
+1. **Tipografia definitiva do produto:** decidir nas primeiras telas reais, comparando Inter (padrão provisório), IBM Plex Sans + Plex Mono e Geist + Geist Mono. ([0005](docs/decisoes/0005-identidade-visual.md))
+2. **Detalhes técnicos restantes:** provedor e fila do worker (Railway ou Fly; só quando houver a primeira tarefa longa), domínio do produto, backup e restauração. ([0002](docs/decisoes/0002-hospedagem-e-ambientes.md), [0007](docs/decisoes/0007-detalhes-tecnicos-da-fundacao.md))
 
 **Produto e comercial**
-7. Preços, planos, o que cada plano inclui e como medir uso (usuários, casos, mensagens, consumo de IA).
-8. Período de teste, forma de cobrança da assinatura e provedor de pagamento da plataforma. (Mercado Pago aparecia como cobrança de honorários do escritório ao cliente, que é outra coisa.)
-9. Segmento inicial: porte de escritório, áreas do direito e região a atacar primeiro.
-10. Canal de vendas e onboarding (autoatendimento ou assistido); migração de dados de escritórios que já usam outro sistema.
-11. Nome da assistente virtual: manter "Ana" para todos, ou deixar cada escritório escolher.
-12. Classificação final dos módulos em essencial, opcional e futuro (o README traz uma proposta).
-13. Áreas do direito com orientações próprias de produção e auditoria no lançamento (a operação anterior tinha cível/família e trabalhista).
-14. Indicadores de sucesso do produto.
+3. Preços, planos, o que cada plano inclui e como medir uso (usuários, casos, mensagens, consumo de IA), incluindo o tamanho da cota de IA e dos pacotes extras.
+4. Período de teste, forma de cobrança da assinatura e provedor de pagamento da plataforma. (Mercado Pago aparecia como cobrança de honorários do escritório ao cliente, que é outra coisa.)
+5. Segmento inicial: porte de escritório, áreas do direito e região a atacar primeiro.
+6. Canal de vendas e onboarding (autoatendimento ou assistido); migração de dados de escritórios que já usam outro sistema.
+7. Nome da assistente virtual: manter "Ana" para todos, ou deixar cada escritório escolher.
+8. Classificação final dos módulos em essencial, opcional e futuro (o README traz uma proposta).
+9. Áreas do direito com orientações próprias de produção e auditoria no lançamento (a operação anterior tinha cível/família e trabalhista).
+10. Indicadores de sucesso do produto.
 
 **Integrações**
-15. Papel do ProJuris: o Valtrio ADV substitui um sistema de gestão jurídica ou integra com ele? Quais outros sistemas jurídicos suportar.
-16. WhatsApp: provedor não oficial ou API oficial do WhatsApp Business (a API oficial permite botões e listas; a anterior não).
-17. Armazenamento de arquivos: Google Drive do escritório, armazenamento próprio da plataforma, ou ambos.
-18. Assinatura eletrônica (ZapSign citado) e cobrança de honorários (Mercado Pago citado): manter, trocar ou deixar para depois.
-19. Integração com tribunais (PJe, e-SAJ, Projudi, eproc) e certificado digital: viabilidade e prazo.
-20. Finalidade de Jusbrasil e Plaud, citados sem descrição.
-21. Endpoint MCP somente leitura para assistentes de IA dos usuários: manter na visão do produto?
-22. Fonte para verificar jurisprudência citada pela IA.
+11. Papel do ProJuris: o Valtrio ADV substitui um sistema de gestão jurídica ou integra com ele? Quais outros sistemas jurídicos suportar.
+12. WhatsApp: provedor não oficial ou API oficial do WhatsApp Business (a API oficial permite botões e listas; a anterior não).
+13. Armazenamento de arquivos: Google Drive do escritório, armazenamento próprio da plataforma, ou ambos. (O armazenamento próprio já existe pela stack: Supabase Storage privado.)
+14. Assinatura eletrônica (ZapSign citado) e cobrança de honorários (Mercado Pago citado): manter, trocar ou deixar para depois.
+15. Integração com tribunais (PJe, e-SAJ, Projudi, eproc) e certificado digital: viabilidade e prazo.
+16. Finalidade de Jusbrasil e Plaud, citados sem descrição.
+17. Endpoint MCP somente leitura para assistentes de IA dos usuários: manter na visão do produto?
+18. Fonte para verificar jurisprudência citada pela IA.
 
 **Conformidade**
-23. Detalhes de LGPD: encarregado (DPO), retenção e exclusão de dados, localização dos dados, termos de uso e política de privacidade, contrato de operador com os escritórios.
+19. Detalhes de LGPD: encarregado (DPO), retenção e exclusão de dados, termos de uso e política de privacidade, contrato de operador com os escritórios e transferência internacional de dados ao provedor de IA. (Banco e arquivos ficam no Brasil, pela decisão 0002.)
 
 ## 13. Funcionalidades planejadas
 

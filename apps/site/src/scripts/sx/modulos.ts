@@ -637,7 +637,7 @@ const configuracoes: Init = (root) => {
     tr.className = 'is-new';
     tr.dataset.q = `${USER} ${d.action} ${d.result}`.toLowerCase();
     tr.innerHTML =
-      '<td class="tabular text-muted"></td><td><span class="block"></span><span class="block text-[12px] text-muted">Advogada</span></td><td class="sx-wrap"></td><td><span class="sx-result"></span></td>';
+      '<td class="tabular text-muted"></td><td><span class="block"></span><span class="block text-[12px] text-muted">Advogada responsável</span></td><td class="sx-wrap"></td><td><span class="sx-result"></span></td>';
     const td = tr.querySelectorAll('td');
     td[0]!.textContent = `Agora, ${clock.format(new Date())}`;
     td[1]!.querySelector('span')!.textContent = 'Marina S.';

@@ -1,0 +1,17 @@
+{
+  "name": "@valtrio/dominio",
+  "private": true,
+  "type": "module",
+  "description": "Regras de negócio puras do Valtrio ADV, sem framework nem provedor.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

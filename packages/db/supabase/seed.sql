@@ -1,0 +1,2 @@
+-- Sem dados de exemplo por padrão. Os testes criam os próprios dados fictícios
+-- dentro de transações que são desfeitas no fim de cada teste.

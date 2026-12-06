@@ -477,13 +477,13 @@ export const officeFields = [
   { label: 'Endereço', value: '[ENDEREÇO DO ESCRITÓRIO]' },
 ];
 
-/** Papéis de EXEMPLO. O modelo de papéis e permissões é decisão pendente (CLAUDE.md, seção 12). */
+/** Equipe fictícia com os papéis padrão decididos (docs/decisoes/0004-papeis-e-permissoes.md). */
 export const members = [
-  { initials: 'MS', name: 'Marina S.', role: 'Advogada', legal: true, scope: 'Escritório inteiro' },
+  { initials: 'MS', name: 'Marina S.', role: 'Advogada responsável', legal: true, scope: 'Escritório inteiro' },
   { initials: 'AF', name: 'André F.', role: 'Advogado', legal: true, scope: 'Próprios casos' },
   { initials: 'RS', name: 'Rita S.', role: 'Advogada', legal: true, scope: 'Próprios casos' },
   { initials: 'LT', name: 'Lucas T.', role: 'Operações', legal: false, scope: 'Próprios casos' },
-  { initials: 'JP', name: 'Júlia P.', role: 'Atendimento', legal: false, scope: 'Próprios casos' },
+  { initials: 'JP', name: 'Júlia P.', role: 'Atendente', legal: false, scope: 'Próprios atendimentos' },
 ];
 
 export const preferences = [
@@ -501,8 +501,8 @@ export const toggles = [
 export const baseDocs = ['RG ou CNH', 'CPF', 'Comprovante de endereço', 'E-mail'];
 
 export const auditLog = [
-  { who: 'Marina S.', role: 'Advogada', action: 'Publicou a versão v4 da assistente de atendimento', result: 'Concluído', at: 'Hoje, 08:00' },
-  { who: 'Júlia P.', role: 'Atendimento', action: 'Assumiu a conversa de Paulo S.', result: 'Concluído', at: 'Hoje, 08:24' },
+  { who: 'Marina S.', role: 'Advogada responsável', action: 'Publicou a versão v4 da assistente de atendimento', result: 'Concluído', at: 'Hoje, 08:00' },
+  { who: 'Júlia P.', role: 'Atendente', action: 'Assumiu a conversa de Paulo S.', result: 'Concluído', at: 'Hoje, 08:24' },
   { who: 'Sistema', role: 'Servidor', action: 'Envio para assinatura eletrônica', result: 'Falhou: credencial expirada', at: 'Ontem, 18:02' },
   { who: 'André F.', role: 'Advogado', action: 'Aprovou a minuta v4 do CASO-0391', result: 'Concluído', at: 'Ontem, 16:40' },
 ];

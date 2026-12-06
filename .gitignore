@@ -13,3 +13,8 @@ dist/
 *.log
 .vscode/*
 !.vscode/extensions.json
+
+# Turborepo e Supabase local
+.turbo/
+packages/db/supabase/.branches/
+packages/db/supabase/.temp/

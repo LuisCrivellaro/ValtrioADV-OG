@@ -1,0 +1,23 @@
+{
+  "name": "@valtrio/db",
+  "private": true,
+  "type": "module",
+  "description": "Banco do produto: migrações, políticas RLS e testes de isolamento contra o Supabase local.",
+  "scripts": {
+    "start": "supabase start",
+    "stop": "supabase stop",
+    "reset": "supabase db reset",
+    "status": "supabase status",
+    "check": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@valtrio/dominio": "*",
+    "pg": "^8.23.1",
+    "supabase": "^3.5.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
