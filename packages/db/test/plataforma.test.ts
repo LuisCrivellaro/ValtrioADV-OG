@@ -90,7 +90,8 @@ describe('gestão dos escritórios (F9)', () => {
     const segundo = novoToken();
     await como(db(), op);
     const r = await rpc(db(), 'plataforma_criar_escritorio', ['Escritório Exemplo Novo', email, primeiro.hash]);
-    expect(await rpc(db(), 'plataforma_reenviar_convite_admin', [r.escritorio_id, segundo.hash])).toMatchObject({ ok: true });
+    // Devolve o e-mail: o operador não lê convites, e o app precisa dele para mandar o link.
+    expect(await rpc(db(), 'plataforma_reenviar_convite_admin', [r.escritorio_id, segundo.hash])).toMatchObject({ ok: true, email });
     await como(db(), admin);
     expect(await rpc(db(), 'aceitar_convite', [primeiro.token])).toMatchObject({ ok: false, motivo: 'revogado' });
     expect(await rpc(db(), 'aceitar_convite', [segundo.token])).toMatchObject({ ok: true });
@@ -114,7 +115,9 @@ describe('R-PLAT-3: operadores não leem dados de negócio', () => {
     const op = await operador();
     await como(db(), op);
     await rpc(db(), 'plataforma_suspender_escritorio', [cen.b.escritorio, 'Teste']);
-    expect((await linhas(db(), 'select id from public.eventos_plataforma')).length).toBe(1);
+    // Conta só o evento deste teste: o banco local pode ter eventos de outras execuções (e2e).
+    const doTeste = `select id from public.eventos_plataforma where escritorio_id = '${cen.b.escritorio}' and acao = 'escritorio.suspender'`;
+    expect(await linhas(db(), doTeste)).toHaveLength(1);
     await como(db(), cen.ana.conta);
     expect(await linhas(db(), 'select id from public.eventos_plataforma')).toEqual([]);
   });

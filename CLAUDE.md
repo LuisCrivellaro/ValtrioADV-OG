@@ -28,7 +28,7 @@ Detalhes de problema, público, proposta de valor, módulos, funcionalidades e r
 - Este repositório é a **fonte oficial** do Valtrio ADV e começou do zero em 06/12/2026.
 - O repositório anterior (`LuisCrivellaro/ValtrioADV`) está **descontinuado**. Ele serve só para consultar ideias e regras de negócio, nunca como base de código.
 - **Fase 2, fundação:** especificação em [`docs/modulos/fundacao.md`](docs/modulos/fundacao.md), **aprovada pelo dono em 06/12/2026**. Detalhes técnicos em [0007](docs/decisoes/0007-detalhes-tecnicos-da-fundacao.md).
-- **Código da fundação, primeira parte (06/12/2026):** regras puras em `packages/dominio` e banco em `packages/db` (migrações, RLS, funções e testes contra o Supabase local). Ainda não há telas nem `apps/web`. O que está feito e o que falta estão na seção 12 da [especificação](docs/modulos/fundacao.md#12-estado-da-implementação). Próximo passo: `apps/web` com login, segundo fator e as telas de Configurações.
+- **Código da fundação (06/12/2026):** regras puras em `packages/dominio`, banco em `packages/db` (migrações, RLS, funções e testes contra o Supabase local), componentes em `packages/ui` e o app `apps/web` (Next.js) com entrada por senha e autenticador, convites, Configurações, Minha conta e área da plataforma, com teste de ponta a ponta (Playwright). Roda só no ambiente local. O que está feito e o que falta estão na seção 12 da [especificação](docs/modulos/fundacao.md#12-estado-da-implementação). Próximo passo: homologação (critério de aceite 5) e acessibilidade (critério 6).
 
 ## 3. Regras invioláveis
 
@@ -161,12 +161,14 @@ Regras de documentação:
 - Ao confirmar uma decisão, mova-a da seção 12 para a seção 11, com data.
 - Ao definir ou implementar uma funcionalidade, atualize o README e a documentação do módulo.
 
-**Código:** estrutura na [decisão 0007](docs/decisoes/0007-detalhes-tecnicos-da-fundacao.md). `apps/web` e `packages/ui` ainda não existem.
+**Código:** estrutura na [decisão 0007](docs/decisoes/0007-detalhes-tecnicos-da-fundacao.md).
 
 | Local | Conteúdo |
 |---|---|
 | `packages/dominio` | Regras de negócio puras (papéis, permissões, equipe, convites, filiais). A matriz de permissões em `src/papeis.ts` é a fonte de verdade. Testes em `test/`. |
 | `packages/db` | Supabase local: `supabase/config.jsonc`, migrações em `supabase/migrations`, testes do banco em `test/` (cada teste roda numa transação desfeita no fim). Tabela nova de escritório precisa de `escritorio_id`, RLS e entrada na lista do teste de isolamento. Alterações só por funções que conferem permissão e gravam o log. |
+| `packages/ui` | Tema (`src/styles/globals.css`, tokens da paleta) e componentes shadcn/ui restilizados. Teste de contraste em `test/`. |
+| `apps/web` | Produto (Next.js). Telas de entrada em `src/app/(acesso)`, casca e telas internas em `src/app/(app)`. Ações de servidor em `acoes.ts` ao lado das telas; cada uma chama uma função do banco. Sessão e permissões em `src/lib/sessao.ts`; e-mail atrás do adaptador `src/lib/email`; a chave secreta do Supabase só em `src/lib/supabase/admin.ts`. Variáveis em `.env.example`. Teste de ponta a ponta em `e2e/`. |
 
 Landing page:
 
@@ -178,7 +180,7 @@ Landing page:
 | `docs/design-system.md` | Paleta, mapeamento de cores do template, contraste e exceções. |
 | `docs/demonstracao-sistema.md` | Escopo, telas e regras da demonstração `/sistema`. |
 
-Comandos na raiz: `npm install`; `npm run dev` (landing, porta 4321); `npm run build`; `npm run check` (tipos de todos os pacotes); `npm run db:start` (sobe o Supabase local; precisa do Docker aberto) e `npm run db:reset` (recria o banco a partir das migrações); `npm test` (domínio e banco; o banco precisa estar no ar).
+Comandos na raiz: `npm install`; `npm run dev` (landing, porta 4321); `npm run dev:web` (produto, porta 3000; precisa do Supabase local no ar e de `apps/web/.env.local`, copiado de `.env.example`); `npm run e2e` (teste de ponta a ponta do produto, com o Google Chrome instalado); `npm run build`; `npm run check` (tipos de todos os pacotes); `npm run db:start` (sobe o Supabase local; precisa do Docker aberto) e `npm run db:reset` (recria o banco a partir das migrações); `npm test` (domínio e banco; o banco precisa estar no ar).
 
 ## 11. Decisões confirmadas
 

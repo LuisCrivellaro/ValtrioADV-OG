@@ -4,7 +4,7 @@
 
 O Valtrio ADV é uma plataforma SaaS de operação jurídica para escritórios de advocacia. Ela reúne num só sistema o caminho inteiro de um caso: o primeiro contato do cliente, a contratação, a coleta de documentos, a produção da peça, a auditoria, o protocolo e o acompanhamento do processo. A inteligência artificial trabalha em cada etapa, mas toda decisão jurídica continua com um advogado.
 
-> **Status:** decisões de base tomadas (Fase 1); a fundação (Fase 2) está em construção: regras e banco prontos e testados, telas a seguir. Este repositório é a fonte oficial do Valtrio ADV e começa do zero. O produto ainda não tem telas; existe apenas a landing page comercial em `apps/site`, com uma demonstração navegável do sistema em `/sistema` (o painel do Assessor e uma tela para cada módulo do menu). Veja [Status atual](#17-status-atual).
+> **Status:** decisões de base tomadas (Fase 1); a fundação (Fase 2) está em construção: regras, banco e as primeiras telas do produto (`apps/web`: entrada com segundo fator, convites, Configurações, Minha conta e área da plataforma) prontos e testados no ambiente local. Este repositório é a fonte oficial do Valtrio ADV e começa do zero. Existe também a landing page comercial em `apps/site`, com uma demonstração navegável do sistema em `/sistema`. Veja [Status atual](#17-status-atual).
 
 ---
 
@@ -351,8 +351,8 @@ Já está decidido o que **não** entra: n8n, e qualquer dependência ligada ao 
 ## 17. Status atual
 
 - **Fase:** decisões de base concluídas (Fase 1); fundação (Fase 2) em construção, conforme [`docs/modulos/fundacao.md`](docs/modulos/fundacao.md).
-- **Código:** só a landing page comercial em `apps/site`, sem backend, e a demonstração do sistema em `/sistema`, com o painel do Assessor e uma tela navegável para cada módulo, tudo com dados fictícios. Do produto, já existem as regras de negócio da fundação (`packages/dominio`) e o banco com isolamento entre escritórios (`packages/db`), ambos com testes; ainda não há telas. O repositório anterior foi descontinuado e não é reaproveitado.
-- **Próximo passo:** criar `apps/web` (Next.js) com login, segundo fator e as telas de Configurações sobre o banco já pronto. Decisões ainda abertas em [CLAUDE.md](CLAUDE.md#12-decisões-pendentes).
+- **Código:** a landing page comercial em `apps/site`, sem backend, com a demonstração do sistema em `/sistema` (dados fictícios). Do produto: as regras de negócio da fundação (`packages/dominio`), o banco com isolamento entre escritórios (`packages/db`), os componentes de interface (`packages/ui`) e o app `apps/web` (Next.js) com entrada por senha e autenticador, convites, Configurações (Escritório, Equipe, Filiais, Log de auditoria), Minha conta e a área da plataforma. Tudo com testes, inclusive um teste de ponta a ponta do fluxo criar escritório → aceitar convite → entrar → convidar. Roda só no ambiente local por enquanto. O repositório anterior foi descontinuado e não é reaproveitado.
+- **Próximo passo:** fechar a fundação: homologação com e-mail real (critério de aceite 5), verificação de acessibilidade (critério 6) e os itens em aberto da [seção 12 da especificação](docs/modulos/fundacao.md#12-estado-da-implementação). Decisões ainda abertas em [CLAUDE.md](CLAUDE.md#12-decisões-pendentes).
 
 ## 18. Origem do projeto
 

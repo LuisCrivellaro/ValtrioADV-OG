@@ -28,6 +28,17 @@
         "4330"
       ],
       "port": 4330
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@valtrio/web"
+      ],
+      "port": 3000
     }
   ]
 }

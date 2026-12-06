@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* Componentes deste pacote também geram classes. */
+@source "..";
+
+/*
+ * Tema do produto Valtrio ADV: escuro por padrão (docs/decisoes/0005-identidade-visual.md).
+ * Só cores da paleta do dono (docs/design-system.md) e misturas delas com preto ou branco.
+ * O coral de alerta é a exceção semântica documentada.
+ * Contrastes conferidos em packages/ui/test/contraste.test.ts.
+ */
+:root {
+  color-scheme: dark;
+
+  --fundo: #020f37;
+  --superficie: #061a4f;
+  --superficie-2: #0b2262;
+  --linha: #1c3174;
+  --linha-forte: #2c4590;
+  --texto: #f2f8ff;
+  --texto-apoio: #a9b8de;
+  --destaque: #1951fc;
+  --destaque-forte: #0b2cb1;
+  --destaque-texto: #6ab9fe;
+  --realce: #cbe9fd;
+  --alerta: #ff6a5c;
+  --alerta-fundo: #2b1238;
+  --foco: #6ab9fe;
+
+  /* Nomes usados pelos componentes shadcn/ui */
+  --background: var(--fundo);
+  --foreground: var(--texto);
+  --card: var(--superficie);
+  --card-foreground: var(--texto);
+  --popover: var(--superficie-2);
+  --popover-foreground: var(--texto);
+  --primary: var(--destaque);
+  --primary-foreground: #ffffff;
+  --secondary: var(--superficie-2);
+  --secondary-foreground: var(--texto);
+  --muted: var(--superficie-2);
+  --muted-foreground: var(--texto-apoio);
+  --accent: var(--superficie-2);
+  --accent-foreground: var(--texto);
+  --destructive: var(--alerta);
+  --border: var(--linha);
+  --input: var(--linha-forte);
+  --ring: var(--foco);
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-destaque-texto: var(--destaque-texto);
+  --color-destaque-forte: var(--destaque-forte);
+  --color-realce: var(--realce);
+  --color-alerta: var(--alerta);
+  --color-alerta-fundo: var(--alerta-fundo);
+  --color-linha-forte: var(--linha-forte);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 2px;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

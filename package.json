@@ -15,7 +15,9 @@
     "test": "turbo run test",
     "db:start": "npm run start -w @valtrio/db",
     "db:stop": "npm run stop -w @valtrio/db",
-    "db:reset": "npm run reset -w @valtrio/db"
+    "db:reset": "npm run reset -w @valtrio/db",
+    "dev:web": "npm run dev -w @valtrio/web",
+    "e2e": "npm run e2e -w @valtrio/web"
   },
   "engines": {
     "node": ">=22.12"
