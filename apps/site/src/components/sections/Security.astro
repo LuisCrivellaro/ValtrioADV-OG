@@ -1,0 +1,121 @@
+---
+import SectionHead from '@/components/ui/SectionHead.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+/* Dados fictícios. Regras: CLAUDE.md, seções 7 e 8. */
+const log = [
+  { time: '09:12', who: 'Assistente virtual', role: 'IA', what: 'Consulta reservada na agenda', ok: true },
+  { time: '10:40', who: 'Dra. Marina', role: 'Advogada', what: 'Checklist aprovada (versão 2)', ok: true },
+  { time: '14:05', who: 'Auditoria', role: 'IA', what: '3 sugestões enviadas para revisão', ok: true },
+  { time: '16:31', who: 'Dra. Marina', role: 'Advogada', what: 'Minuta aprovada (versão 3)', ok: true },
+];
+
+const facts = [
+  { icon: 'UserRound', title: 'Quem', text: 'Usuário e papel de quem fez a ação.' },
+  { icon: 'Clock3', title: 'Quando', text: 'Data e hora no fuso do escritório.' },
+  { icon: 'ListChecks', title: 'O quê', text: 'A ação e o resultado, inclusive falhas.' },
+  { icon: 'EyeOff', title: 'Sigilo', text: 'O registro não expõe o conteúdo sigiloso.' },
+];
+---
+
+<section id="seguranca" class="py-24 sm:py-28" aria-labelledby="seguranca-title">
+  <div class="container-site">
+    <SectionHead
+      n="07"
+      label="Segurança"
+      id="seguranca-title"
+      title="Cada decisão deixa rastro."
+      aside="Dados isolados por escritório, documentos em armazenamento privado e registro das ações sensíveis."
+    />
+
+    <div class="mt-12 grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
+      <figure class="receipt card relative p-6 sm:p-7" data-reveal>
+        <div class="flex items-center justify-between gap-3 border-b border-dashed border-line-strong pb-4">
+          <div>
+            <p class="text-[12px] text-muted">Trilha de auditoria</p>
+            <p class="mt-0.5 text-[15px] font-medium">Caso 2026-0142 · Trabalhista</p>
+          </div>
+          <span class="chip chip-neutral tabular">qui, 18/12</span>
+        </div>
+        <ol class="mt-2" role="list">
+          {log.map((l) => (
+            <li class="grid grid-cols-[44px_1fr_auto] items-start gap-3 border-b border-line py-3 last:border-0">
+              <span class="tabular pt-0.5 text-[13px] text-muted">{l.time}</span>
+              <span class="text-[14px] leading-snug">
+                {l.what}
+                <span class="mt-0.5 block text-[12px] text-muted">{l.who} · {l.role}</span>
+              </span>
+              <Icon name="CircleCheck" size={16} class="mt-0.5 text-accent" label="Concluído" />
+            </li>
+          ))}
+        </ol>
+        <div class="stamp" aria-hidden="true">
+          <span>Conferido</span>
+          <small>log de auditoria</small>
+        </div>
+        <figcaption class="mt-4 text-[12px] text-muted">Exemplo ilustrativo com dados fictícios.</figcaption>
+      </figure>
+
+      <div>
+        <dl class="grid gap-3 sm:grid-cols-2">
+          {facts.map((f, i) => (
+            <div class="card p-5" data-reveal style={`--reveal-delay:${i * 60}`}>
+              <dt class="flex items-center gap-2 text-[15px] font-medium">
+                <Icon name={f.icon} size={16} class="text-accent-ink" />{f.title}
+              </dt>
+              <dd class="mt-1.5 text-[14px] leading-[1.5] text-muted">{f.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul class="mt-6 grid gap-3 text-[15px] text-ink-2" role="list" data-reveal style="--reveal-delay:240">
+          <li class="flex gap-2.5"><Icon name="Building2" size={18} class="mt-0.5 flex-none text-accent" />Isolamento entre escritórios imposto na camada de dados, não só na tela.</li>
+          <li class="flex gap-2.5"><Icon name="LockKeyhole" size={18} class="mt-0.5 flex-none text-accent" />Papéis e permissões guardados no servidor. Ninguém altera o próprio papel.</li>
+          <li class="flex gap-2.5"><Icon name="ShieldCheck" size={18} class="mt-0.5 flex-none text-accent" />Processos sob segredo de justiça protegidos por padrão.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stamp {
+    position: absolute;
+    right: 22px;
+    bottom: 54px;
+    display: grid;
+    justify-items: center;
+    padding: 8px 14px;
+    border: 2px solid var(--color-accent);
+    border-radius: 10px;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    rotate: -9deg;
+    background: rgb(255 255 255 / 0.86);
+    pointer-events: none;
+  }
+  .stamp span {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+  @media (max-width: 639px) {
+    .stamp {
+      position: static;
+      width: max-content;
+      margin: 12px 0 0 auto;
+    }
+  }
+  .stamp small {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+  .js .receipt .stamp {
+    opacity: 0;
+    scale: 1.6;
+    transition: opacity 200ms ease 700ms, scale 450ms var(--ease-out-expo) 700ms;
+  }
+  .js .receipt.is-in .stamp {
+    opacity: 1;
+    scale: 1;
+  }
+</style>

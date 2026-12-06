@@ -1,0 +1,300 @@
+---
+import SectionBadge from '@/components/ui/SectionBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Logo from '@/components/ui/Logo.astro';
+import { views } from '@/content/dashboard';
+---
+
+<section id="assessor" class="relative overflow-x-clip pt-28 pb-24 sm:pt-36" aria-labelledby="assessor-title">
+  <div class="container-site">
+    <div class="mx-auto flex max-w-[640px] flex-col items-center text-center">
+      <span data-reveal><SectionBadge n="00" label="Assessor" /></span>
+      <h2 id="assessor-title" class="h-section mt-5" data-reveal style="--reveal-delay:80">
+        Um painel para o dia inteiro do escritório.
+      </h2>
+      <p class="lead mt-4 max-w-[44ch]" data-reveal style="--reveal-delay:160">
+        Prazos fatais, aprovações pendentes e mensagens sem resposta, separados por etapa do caso. A IA
+        prepara; o painel mostra o que espera por você.
+      </p>
+    </div>
+
+    <figure class="app-stage mt-14" data-dashboard>
+      <div class="app-frame">
+        <div class="app">
+          <!-- Barra lateral -->
+          <aside class="app-side" aria-label="Etapas do caso (ilustração)">
+            <div class="flex items-center justify-between rounded-xl px-2 py-1.5">
+              <span class="flex items-center gap-2 text-[13px] font-medium">
+                <span class="grid size-7 place-items-center rounded-lg bg-ink text-white">
+                  <Logo showWordmark={false} tone="light" class="scale-[0.7]" />
+                </span>
+                Escritório Exemplo
+              </span>
+              <Icon name="ChevronsUpDown" size={14} class="text-subtle" />
+            </div>
+            <p class="mt-5 mb-1.5 px-2 text-[12px] text-muted">Etapas</p>
+            <ul class="grid gap-0.5" role="list">
+              {views.map((v, i) => (
+                <li>
+                  <button type="button" class="side-item" aria-pressed={i === 0 ? 'true' : 'false'} data-view-btn={v.id}>
+                    <Icon name={v.icon} size={15} />
+                    <span class="flex-1 text-left">{v.label}</span>
+                    <span class="tabular text-[12px] text-subtle">{v.count}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-auto rounded-xl bg-ink p-3 text-[12px] leading-[1.45] text-white">
+              <span class="flex items-center gap-1.5 text-brand-100">
+                <i class="size-1.5 rounded-full bg-glow"></i>Assistente ativa
+              </span>
+              <p class="mt-1 text-white/80">6 conversas respondidas fora do expediente. 1 precisa de você.</p>
+            </div>
+          </aside>
+
+          <!-- Área principal -->
+          <div class="app-main">
+            <div class="flex items-center gap-3">
+              <div class="flex h-9 flex-1 items-center gap-2 rounded-lg border border-line px-3 text-[13px] text-muted">
+                <Icon name="Search" size={15} />
+                <span class="truncate">Buscar cliente, CPF, processo ou protocolo…</span>
+                <kbd class="ml-auto hidden rounded border border-line px-1.5 text-[11px] sm:inline">⌘K</kbd>
+              </div>
+              <div class="hidden -space-x-2 md:flex" aria-hidden="true">
+                {['MS', 'AF', 'RS'].map((n) => (
+                  <span class="avatar size-7 text-[10px] ring-2 ring-white">{n}</span>
+                ))}
+              </div>
+              <span class="btn btn-ink hidden h-9 min-h-9 px-3 text-[13px] md:inline-flex">
+                <Icon name="Plus" size={14} />Novo caso
+              </span>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="text-[22px] font-medium tracking-[-0.02em]">Bom dia, Dra. Marina</p>
+                <p class="mt-1 text-[13px] text-muted">14 casos andaram desde ontem. 3 esperam a sua aprovação.</p>
+              </div>
+              <div class="hidden rounded-lg border border-line p-0.5 text-[12px] sm:flex" aria-hidden="true">
+                <span class="rounded-md bg-ink px-2.5 py-1 text-white">Quadro</span>
+                <span class="px-2.5 py-1 text-muted">Lista</span>
+                <span class="px-2.5 py-1 text-muted">Prazos</span>
+              </div>
+            </div>
+
+            {views.map((v, i) => (
+              <div class="view" data-view={v.id} hidden={i !== 0}>
+                <div class="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+                  {v.kpis.map((k) => (
+                    <div class="rounded-xl border border-line bg-white p-3">
+                      <p class="text-[12px] text-muted">{k.label}</p>
+                      <p class="mt-1 flex items-baseline gap-2">
+                        <span class="tabular text-[26px] font-medium tracking-[-0.02em]">{k.value}</span>
+                        <span class:list={['text-[12px]', k.tone === 'alert' ? 'text-alert-ink' : k.tone === 'accent' ? 'text-accent-ink' : 'text-muted']}>
+                          {k.note}
+                        </span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <div class="mt-3 grid gap-2.5 md:grid-cols-3">
+                  {v.columns.map((col, ci) => (
+                    <div class:list={['rounded-xl bg-canvas p-2.5', ci > 0 && 'hidden md:block']}>
+                      <p class="flex items-center justify-between px-1 pb-2 text-[12px] font-medium text-ink-2">
+                        <span class="flex items-center gap-1.5"><i class="size-1.5 rounded-full" style={`background:${col.dot}`}></i>{col.title}</span>
+                        <span class="tabular text-subtle">{col.cards.length}</span>
+                      </p>
+                      <ul class="grid gap-2">
+                        {col.cards.map((c, k) => (
+                          <li class="kcard" style={`--k:${k}`}>
+                            <p class="text-[13px] font-medium leading-snug">{c.title}</p>
+                            <p class="mt-2 flex items-center gap-1.5">
+                              <span class:list={['chip', c.tone === 'alert' ? 'chip-alert' : c.tone === 'neutral' ? 'chip-neutral' : '']}>{c.tag}</span>
+                              {c.code && <span class="tabular text-[11px] text-subtle">{c.code}</span>}
+                              <span class="avatar ml-auto size-5 text-[9px]" aria-hidden="true">{c.who}</span>
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-center text-[12px] text-muted">Interface ilustrativa com dados fictícios.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .app-stage {
+    perspective: 1600px;
+  }
+  .app-frame {
+    padding: 10px;
+    border-radius: 32px;
+    background: var(--color-tint);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 40px 80px -48px rgb(3 25 91 / 0.45);
+    transform-origin: 50% 0;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .app-frame {
+        animation: tilt-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
+      @keyframes tilt-in {
+        from {
+          transform: rotateX(16deg) scale(0.94) translateY(24px);
+          opacity: 0.4;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+    }
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 228px 1fr;
+    min-height: 560px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--color-line);
+  }
+  .app-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 14px 10px;
+    background: var(--color-canvas);
+    border-right: 1px solid var(--color-line);
+  }
+  .side-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 9px;
+    font-size: 13px;
+    color: var(--color-ink-2);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .side-item:hover {
+    background: #fff;
+  }
+  .side-item[aria-pressed='true'] {
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: var(--shadow-lift);
+  }
+  .app-main {
+    padding: 18px 20px 20px;
+    min-width: 0;
+  }
+  .kcard {
+    padding: 10px 11px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    animation: card-in 520ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--k) * 60ms);
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  :global(.avatar) {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: 999px;
+    background: var(--color-brand-100);
+    color: var(--color-ink);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  @media (max-width: 1023px) {
+    .app {
+      grid-template-columns: 1fr;
+    }
+    .app-side {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .app-side ul {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      scrollbar-width: none;
+    }
+    .app-side li {
+      flex: none;
+    }
+    .app-side .mt-auto,
+    .app-side > p {
+      display: none;
+    }
+    .side-item {
+      width: auto;
+      white-space: nowrap;
+    }
+    .app-frame {
+      border-radius: 24px;
+      padding: 6px;
+    }
+    .app {
+      border-radius: 18px;
+      min-height: 0;
+    }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '@/scripts/motion-prefs';
+
+  const root = document.querySelector<HTMLElement>('[data-dashboard]');
+  if (root) {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-view]'));
+    let index = 0;
+    let auto: number | undefined;
+
+    const show = (i: number) => {
+      index = i;
+      const id = buttons[i]?.dataset.viewBtn;
+      buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      panels.forEach((p) => (p.hidden = p.dataset.view !== id));
+    };
+    const stop = () => window.clearInterval(auto);
+
+    buttons.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        stop();
+        show(i);
+      }),
+    );
+
+    // Passeio automático pelas etapas enquanto o painel está visível, até a primeira interação.
+    if (!reducedMotion()) {
+      let touched = false;
+      root.addEventListener('pointerdown', () => (touched = true), { once: true });
+      new IntersectionObserver(([e]) => {
+        stop();
+        if (e?.isIntersecting && !touched) auto = window.setInterval(() => show((index + 1) % buttons.length), 3600);
+      }, { threshold: 0.45 }).observe(root);
+    }
+  }
+</script>

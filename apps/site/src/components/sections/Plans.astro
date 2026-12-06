@@ -1,0 +1,113 @@
+---
+import SectionHead from '@/components/ui/SectionHead.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { primaryCta } from '@/content/site';
+
+/*
+ * Preços, planos e o que cada um inclui são decisões pendentes (CLAUDE.md, seção 12, item 7).
+ * Esta seção mostra só o que está definido: assinatura mensal, planos com limites diferentes
+ * e as garantias de arquitetura que valem para qualquer plano.
+ */
+const plans = [
+  {
+    name: 'Em todo plano',
+    price: 'Preço a definir',
+    note: 'O que vale para qualquer escritório, em qualquer plano.',
+    cta: { label: primaryCta.label, href: primaryCta.href },
+    items: ['Dados isolados por escritório', 'Usuários, papéis e permissões', 'Log de auditoria das ações', 'Aprovação humana que não se desliga'],
+    featured: false,
+  },
+  {
+    name: 'Assinatura mensal',
+    badge: 'Definido',
+    price: 'Em definição',
+    note: 'Planos diferentes, com funcionalidades e limites próprios.',
+    cta: { label: 'Entrar na lista', href: primaryCta.href },
+    items: ['Cobrança mensal', 'Limites por plano', 'Medição de uso em definição', 'Período de teste em definição'],
+    featured: true,
+  },
+  {
+    name: 'Lista de lançamento',
+    price: 'Sem custo',
+    note: 'Para saber dos planos e valores quando forem publicados.',
+    cta: { label: 'Ver dúvidas', href: '#duvidas' },
+    items: ['Aviso quando abrir', 'Sem compromisso', 'Só o e-mail é pedido'],
+    featured: false,
+  },
+];
+---
+
+<section id="planos" class="py-24 sm:py-28" aria-labelledby="planos-title">
+  <div class="container-site">
+    <SectionHead
+      n="08"
+      label="Planos"
+      id="planos-title"
+      title="Assinatura mensal. Valores no lançamento."
+      aside="Os planos e os preços ainda estão em definição. Nada aqui é uma oferta."
+    />
+
+    <div class="plans-stage mt-12" data-reveal>
+      <div class="flex justify-center">
+        <span class="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-[13px] text-ink shadow-[var(--shadow-lift)]">
+          <Icon name="CalendarRange" size={14} />Assinatura mensal
+        </span>
+      </div>
+
+      <div class="mt-8 grid gap-4 lg:grid-cols-3">
+        {plans.map((p, i) => (
+          <article
+            class:list={['plan flex flex-col rounded-[20px] p-6 sm:p-7', p.featured ? 'on-dark bg-night is-featured' : 'bg-white']}
+            data-reveal
+            style={`--reveal-delay:${i * 80}`}
+          >
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-[17px] font-medium">{p.name}</h3>
+              {p.badge && <span class="rounded-full bg-glow/20 px-2.5 py-1 text-[12px] text-brand-100">{p.badge}</span>}
+            </div>
+            <p class="mt-6 text-[30px] font-medium leading-none tracking-[-0.03em]">{p.price}</p>
+            <p class:list={['mt-3 text-[14px] leading-[1.5]', p.featured ? 'text-white/75' : 'text-muted']}>{p.note}</p>
+            <a href={p.cta.href} class:list={['btn mt-6 w-full', p.featured ? 'btn-light' : 'btn-ink']}>{p.cta.label}</a>
+            <ul class:list={['mt-6 grid gap-2.5 border-t pt-5 text-[14px]', p.featured ? 'border-white/15' : 'border-line']} role="list">
+              {p.items.map((it) => (
+                <li class="flex items-center gap-2.5">
+                  <Icon name="Check" size={15} class={p.featured ? 'text-glow' : 'text-accent'} />{it}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-white">
+        <span class="inline-flex items-center gap-1.5"><Icon name="Info" size={14} />Valores e condições serão publicados no lançamento</span>
+        <a href="#duvidas" class="inline-flex min-h-11 items-center gap-1.5 underline decoration-white/40 underline-offset-4 hover:decoration-white">
+          Dúvidas sobre preço <Icon name="ArrowRight" size={14} />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* No Metrivo, uma foto sustenta os cartões; aqui, a própria paleta de referência. */
+  .plans-stage {
+    padding: 28px 16px;
+    border-radius: 32px;
+    background:
+      radial-gradient(70% 60% at 85% 10%, rgb(106 185 254 / 0.9) 0%, transparent 60%),
+      radial-gradient(60% 70% at 10% 100%, rgb(25 81 252 / 0.9) 0%, transparent 65%),
+      linear-gradient(160deg, #3781fc 0%, #0b2cb1 55%, #03195b 100%);
+  }
+  @media (min-width: 640px) {
+    .plans-stage {
+      padding: 40px 32px;
+    }
+  }
+  .plan {
+    box-shadow: var(--shadow-float);
+  }
+  .plan.is-featured {
+    outline: 1px solid rgb(255 255 255 / 0.16);
+  }
+</style>

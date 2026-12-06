@@ -4,7 +4,7 @@
 
 O Valtrio ADV é uma plataforma SaaS de operação jurídica para escritórios de advocacia. Ela reúne num só sistema o caminho inteiro de um caso: o primeiro contato do cliente, a contratação, a coleta de documentos, a produção da peça, a auditoria, o protocolo e o acompanhamento do processo. A inteligência artificial trabalha em cada etapa, mas toda decisão jurídica continua com um advogado.
 
-> **Status:** fase documental. Este repositório é a fonte oficial do Valtrio ADV e começa do zero. Ainda não existe código, e nenhuma tecnologia foi escolhida. Veja [Status atual](#17-status-atual).
+> **Status:** fase documental. Este repositório é a fonte oficial do Valtrio ADV e começa do zero. O produto ainda não tem código nem stack; existe apenas a landing page comercial em `apps/site`. Veja [Status atual](#17-status-atual).
 
 ---
 
@@ -332,7 +332,7 @@ Proposta de ordem de construção. As fases e o conteúdo de cada uma ainda ser�
 
 ## 16. Tecnologias
 
-**Nenhuma tecnologia está confirmada para a reconstrução.**
+**Nenhuma tecnologia está confirmada para o produto.** A landing page comercial (`apps/site`) usa Astro, Tailwind CSS v4 e TypeScript; essa escolha vale só para o site.
 
 Como referência, a concepção anterior usava React, TypeScript, Tailwind CSS e shadcn/ui no frontend e Supabase como backend e banco de dados. Essas escolhas só serão mantidas se forem reavaliadas e registradas como decisão em [CLAUDE.md](CLAUDE.md#11-decisões-confirmadas).
 
@@ -341,7 +341,7 @@ Já está decidido o que **não** entra: n8n, e qualquer dependência ligada ao 
 ## 17. Status atual
 
 - **Fase:** documental (Fase 0).
-- **Código:** nenhum. O repositório anterior foi descontinuado e não é reaproveitado.
+- **Código:** só a landing page comercial em `apps/site`, sem backend. O produto ainda não tem código. O repositório anterior foi descontinuado e não é reaproveitado.
 - **Próximo passo:** tomar as decisões de base (Fase 1), listadas em [CLAUDE.md](CLAUDE.md#12-decisões-pendentes).
 
 ## 18. Origem do projeto
@@ -358,3 +358,5 @@ Em 06/12/2026 o repositório anterior foi descontinuado. Este repositório recon
 |---|---|
 | `README.md` | Visão oficial do produto (este arquivo). |
 | [`CLAUDE.md`](CLAUDE.md) | Memória operacional: regras, decisões confirmadas e pendentes, instruções para o desenvolvimento. |
+| [`docs/design-system.md`](docs/design-system.md) | Paleta e regras visuais da landing page. |
+| `apps/site` | Código da landing page. |

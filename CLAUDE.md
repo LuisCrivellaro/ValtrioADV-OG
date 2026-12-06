@@ -21,7 +21,8 @@ Detalhes de problema, público, proposta de valor, módulos, funcionalidades e r
 
 ## 2. Estado atual
 
-- **Fase 0, documental.** Não existe código. Nenhuma tecnologia foi escolhida.
+- **Fase 0, documental**, com uma exceção: a **landing page comercial** (`apps/site`), só frontend, feita a pedido do dono em 06/12/2026. O produto em si ainda não tem código nem stack escolhida.
+- A landing não tem backend, login, banco de dados ou integração. O formulário da lista de lançamento só envia se `PUBLIC_LEAD_ENDPOINT` estiver configurado; sem isso, ele avisa que o envio não está ativo.
 - Este repositório é a **fonte oficial** do Valtrio ADV e começou do zero em 06/12/2026.
 - O repositório anterior (`LuisCrivellaro/ValtrioADV`) está **descontinuado**. Ele serve só para consultar ideias e regras de negócio, nunca como base de código.
 - Próximo passo: resolver as decisões de base da [seção 12](#12-decisões-pendentes) com o dono do projeto antes de escrever código.
@@ -157,7 +158,14 @@ Regras de documentação:
 - Ao confirmar uma decisão, mova-a da seção 12 para a seção 11, com data.
 - Ao definir ou implementar uma funcionalidade, atualize o README e a documentação do módulo.
 
-**Código:** a estrutura de pastas será definida junto com a stack. Até lá, não crie código.
+**Código:** a estrutura do produto será definida junto com a stack. Até lá, o único código é a landing page:
+
+| Local | Conteúdo |
+|---|---|
+| `apps/site` | Landing page (Astro). Seções em `src/components/sections`, textos em `src/content`, tokens em `src/styles/global.css`. |
+| `docs/design-system.md` | Paleta, mapeamento de cores do template, contraste e exceções. |
+
+Comandos na raiz: `npm install`, `npm run dev` (porta 4321), `npm run build` (verificação de tipos e build estático em `apps/site/dist`).
 
 ## 11. Decisões confirmadas
 
@@ -174,6 +182,9 @@ Regras de documentação:
 | 01/11/2026 | O produto roda nas contas do próprio projeto, sem depender de serviços pagos da plataforma Lovable usada no sistema de origem. | Decisão do dono registrada no repositório anterior |
 | 06/12/2026 | **Reconstrução do zero** em repositório novo. O repositório anterior está descontinuado. | Prompt mestre |
 | 06/12/2026 | Primeira entrega é documental: README e CLAUDE.md antes de qualquer código. | Prompt mestre |
+| 06/12/2026 | **Landing page comercial** em `apps/site`, com Astro, Tailwind CSS v4 e TypeScript, em workspaces npm. Vale só para o site; não define a stack do produto (seção 12, item 1). | Pedido do dono (prompt de front-end) |
+| 06/12/2026 | Landing baseada na estrutura do template **Metrivo**, sem redesenho; só as cores mudam. | Adendo obrigatório do dono |
+| 06/12/2026 | **Paleta de cores** da referência do dono (Pin 1117385357585818553): `#03195b`, `#0b2cb1`, `#1951fc`, `#3781fc`, `#6ab9fe`, `#cbe9fd` sobre preto. Mapeamento em [`docs/design-system.md`](docs/design-system.md). | Adendo obrigatório do dono |
 
 ## 12. Decisões pendentes
 
@@ -184,7 +195,7 @@ Agrupadas por prioridade proposta. As da Fase 1 bloqueiam o início do código.
 2. **Hospedagem** e ambientes (desenvolvimento, homologação, produção).
 3. **Modelo de multi-escritório:** banco compartilhado com isolamento por linha, esquema por escritório ou banco por escritório; existência de **filiais** dentro de um escritório (um protótipo anterior previa escritório e filial).
 4. **Modelo de papéis e permissões** genérico. Os papéis anteriores (advogada sênior, advogado júnior, atendente, operações, administrador) eram de um escritório só; definir papéis padrão e se o escritório pode criar os próprios.
-5. **Identidade visual:** cores, tipografia, assinatura visual. Houve duas propostas divergentes no projeto anterior (uma clara, inspirada em cartório e carimbo; outra escura, com selo de aprovação), nenhuma aprovada para o produto final.
+5. **Identidade visual:** as cores já estão definidas (seção 11); faltam tipografia definitiva do produto e assinatura visual. A landing usa Inter, herdada do template. Houve duas propostas divergentes no projeto anterior (uma clara, inspirada em cartório e carimbo; outra escura, com selo de aprovação), nenhuma aprovada para o produto final.
 6. **Provedor(es) de IA** para a assistente e para os agentes jurídicos, e quem paga o consumo (plataforma ou escritório).
 
 **Produto e comercial**

@@ -1,0 +1,348 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/*
+ * Design system do Valtrio ADV
+ * ---------------------------------------------------------------
+ * Estrutura, tipografia e ritmo seguem o template Metrivo.
+ * As cores vêm exclusivamente da paleta de referência (Pin "ZIR TECH"):
+ *   #03195b  #0b2cb1  #1951fc  #3781fc  #6ab9fe  #cbe9fd  sobre preto.
+ * Neutros são misturas dessas cores com branco ou preto, nunca matizes novos.
+ * Única exceção: o vermelho de alerta do template (prazo vencido, recusar),
+ * mantido por ter função semântica. Ver docs/design-system.md.
+ */
+
+@theme {
+  /* Paleta de referência */
+  --color-brand-black: #000000;
+  --color-brand-900: #03195b;
+  --color-brand-700: #0b2cb1;
+  --color-brand-500: #1951fc;
+  --color-brand-400: #3781fc;
+  --color-brand-300: #6ab9fe;
+  --color-brand-100: #cbe9fd;
+
+  /* Papéis (mapeados das cores do Metrivo) */
+  --color-canvas: #f4faff;        /* fundo da página (Metrivo #F2F4EF) */
+  --color-surface: #ffffff;       /* cartões */
+  --color-tint: #e5f4fe;          /* selos e realces claros (Metrivo #E4F5EB) */
+  --color-line: #e1e3eb;          /* bordas (Metrivo #D5DED3) */
+  --color-line-strong: #cfd3e0;   /* bordas fortes e trilhos (Metrivo #C9D3CC) */
+  --color-ink: #03195b;           /* texto e superfícies escuras (Metrivo #10372A) */
+  --color-ink-2: #304279;         /* texto secundário forte */
+  --color-muted: #54638f;         /* texto de apoio, 5,6:1 no fundo */
+  --color-subtle: #818cad;        /* metadados grandes e decoração, nunca texto corrido */
+  --color-accent: #1951fc;        /* preenchimentos de destaque (Metrivo #2F8F62) */
+  --color-accent-ink: #0b2cb1;    /* texto de destaque em fundo claro (Metrivo #21744E) */
+  --color-glow: #6ab9fe;          /* destaque sobre fundo escuro (Metrivo #8FD3AE) */
+  --color-deep: #021344;          /* fundo mais profundo (Metrivo #0A281E) */
+  --color-night: #020f37;
+
+  /* Semântica de alerta herdada do template */
+  --color-alert: #ff6a5c;
+  --color-alert-ink: #a8342a;
+  --color-alert-tint: #ffece9;
+
+  /* Tipografia */
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Raios (Metrivo) */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+
+  /* Breakpoints */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  /* Movimento */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Sombras e superfícies compostas */
+:root {
+  --shadow-card: 0 1px 2px rgb(3 25 91 / 0.04), 0 8px 24px -12px rgb(3 25 91 / 0.12);
+  --shadow-lift: 0 0.6px 1.6px -1.5px rgb(0 0 0 / 0.17), 0 2.3px 6px -3px rgb(0 0 0 / 0.14), 0 10px 26px -4px rgb(0 0 0 / 0.04);
+  --shadow-float: 0 16px 36px -12px rgb(2 15 55 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --bg-night: radial-gradient(120% 90% at 50% 0%, #062079 0%, #03195b 45%, #021344 100%);
+  --bg-scrim: linear-gradient(rgb(2 15 55 / 0.62), rgb(2 15 55 / 0.82));
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 600ms;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: rgb(25 81 252 / 0.12);
+  }
+  a, button, summary, label {
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: var(--color-brand-100);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-glow);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  /* Container do Metrivo: 1200px úteis */
+  .container-site {
+    width: 100%;
+    max-width: 1248px;
+    margin-inline: auto;
+    padding-inline: 24px;
+  }
+
+  /* Títulos de seção (Metrivo 44–46px, -0,03em) */
+  .h-display {
+    font-weight: 500;
+    font-size: clamp(3rem, 7.4vw, 6rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .h-section {
+    font-weight: 500;
+    font-size: clamp(2rem, 3.6vw, 2.875rem);
+    line-height: 1.12;
+    letter-spacing: -0.028em;
+  }
+  .h-card {
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  .lead {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Botões */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease, transform var(--dur-base) var(--ease-out-expo),
+      box-shadow var(--dur-base) ease;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-ink:hover {
+    background: var(--color-brand-700);
+  }
+  .btn-light {
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: var(--shadow-lift);
+  }
+  .btn-light:hover {
+    background: var(--color-brand-100);
+  }
+  .btn-ghost-dark {
+    color: #fff;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.04);
+  }
+  .btn-ghost-dark:hover {
+    background: rgb(255 255 255 / 0.1);
+    border-color: rgb(255 255 255 / 0.36);
+  }
+  .btn-outline {
+    color: var(--color-ink);
+    border: 1px solid var(--color-line-strong);
+    background: #fff;
+  }
+  .btn-outline:hover {
+    border-color: var(--color-ink);
+  }
+  .btn-icon {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 8px;
+  }
+
+  /* Pílula numerada das seções (Metrivo "00 Your queue") */
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 4px 12px 4px 4px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.8125rem;
+    color: var(--color-ink-2);
+  }
+  .section-badge > span:first-child {
+    display: inline-grid;
+    place-items: center;
+    min-width: 28px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--color-tint);
+    color: var(--color-accent-ink);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .on-dark .section-badge {
+    background: rgb(255 255 255 / 0.06);
+    border-color: rgb(255 255 255 / 0.16);
+    color: rgb(255 255 255 / 0.82);
+  }
+  .on-dark .section-badge > span:first-child {
+    background: rgb(106 185 254 / 0.18);
+    color: var(--color-brand-100);
+  }
+
+  /* Cartões */
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+  }
+  .well {
+    background: var(--color-canvas);
+    border-radius: var(--radius-lg);
+  }
+
+  /* Selos de estado */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    line-height: 1;
+    white-space: nowrap;
+    background: var(--color-tint);
+    color: var(--color-accent-ink);
+  }
+  .chip-neutral {
+    background: var(--color-canvas);
+    color: var(--color-ink-2);
+    border: 1px solid var(--color-line);
+  }
+  .chip-alert {
+    background: var(--color-alert-tint);
+    color: var(--color-alert-ink);
+  }
+
+  /* Mini barras (Metrivo, rodapé das seções) */
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 14px;
+  }
+  .bars > i {
+    width: 2px;
+    border-radius: 1px;
+    background: var(--color-line-strong);
+  }
+}
+
+@layer utilities {
+  .on-dark {
+    color: #fff;
+  }
+  .bg-night {
+    background: var(--bg-night);
+  }
+}
+
+/* -------------------------------------------------------------
+ * Movimento
+ * Revelação: o estado inicial só é aplicado quando o JS está ativo
+ * (classe .js no <html>), para o conteúdo nunca ficar invisível.
+ * ----------------------------------------------------------- */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(6px);
+  transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo),
+    filter 0.8s var(--ease-out-expo);
+  transition-delay: calc(var(--reveal-delay, 0) * 1ms);
+}
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

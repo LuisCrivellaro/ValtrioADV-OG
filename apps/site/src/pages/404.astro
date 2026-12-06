@@ -1,0 +1,15 @@
+---
+import Base from '@/layouts/Base.astro';
+import Logo from '@/components/ui/Logo.astro';
+---
+<Base title="Página não encontrada · Valtrio ADV" noindex>
+  <main id="conteudo" class="on-dark bg-night grid min-h-dvh place-items-center px-6 text-center">
+    <div>
+      <a href="/" class="inline-flex" aria-label="Valtrio ADV, página inicial"><Logo tone="light" /></a>
+      <p class="tabular mt-10 text-[13px] text-white/60">Erro 404</p>
+      <h1 class="h-section mt-3">Esta página não existe.</h1>
+      <p class="mx-auto mt-3 max-w-[40ch] text-white/75">O endereço pode ter mudado ou estar incompleto.</p>
+      <a href="/" class="btn btn-light mt-8">Voltar ao início</a>
+    </div>
+  </main>
+</Base>

@@ -1,0 +1,249 @@
+---
+import Logo from '@/components/ui/Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
+import NavDropdown from '@/components/ui/NavDropdown.astro';
+import { productMenu, aboutMenu, primaryCta, type NavItem } from '@/content/site';
+
+const groups: { id: string; label: string; items: NavItem[] }[] = [
+  { id: 'produto', label: 'Produto', items: productMenu },
+  { id: 'sobre', label: 'Sobre', items: aboutMenu },
+];
+const links = [
+  { label: 'Problemas', href: '#problemas' },
+  { label: 'Planos', href: '#planos' },
+];
+---
+
+<header class="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
+  <nav
+    aria-label="Principal"
+    class="nav-shell pointer-events-auto mx-auto max-w-[1200px] rounded-2xl border border-line bg-white/95 shadow-[var(--shadow-lift)] backdrop-blur"
+    data-nav
+  >
+    <div class="flex h-[56px] items-center justify-between gap-4 pl-4 pr-2">
+      <a href="#topo" class="rounded-lg" aria-label="Valtrio ADV, início"><Logo /></a>
+
+      <ul class="hidden items-center gap-1 lg:flex">
+        <NavDropdown {...groups[0]} />
+        {links.map((l) => (
+          <li><a href={l.href} class="nav-link">{l.label}</a></li>
+        ))}
+        <NavDropdown {...groups[1]} />
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <a href={primaryCta.href} class="btn btn-ink hidden h-10 min-h-10 sm:inline-flex">{primaryCta.label}</a>
+        <button
+          type="button"
+          class="grid size-11 place-items-center rounded-xl border border-line bg-canvas text-ink lg:hidden"
+          aria-expanded="false"
+          aria-controls="menu-mobile"
+          aria-label="Abrir menu"
+          data-mobile-toggle
+        >
+          <span class="burger" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="menu-mobile" class="mobile-panel lg:hidden" hidden>
+      <div class="grid gap-6 px-4 pb-5 pt-2">
+        {groups.map((g) => (
+          <div>
+            <p class="mb-2 text-xs font-medium uppercase tracking-[0.06em] text-muted">{g.label}</p>
+            <ul class="grid gap-1">
+              {g.items.map((it) => (
+                <li>
+                  <a href={it.href} class="dropdown-item" data-close-menu>
+                    <span class="dropdown-icon"><Icon name={it.icon ?? 'Circle'} size={17} /></span>
+                    <span class="text-[15px] font-medium text-ink">{it.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <ul class="grid gap-1 border-t border-line pt-4">
+          {links.map((l) => (
+            <li><a href={l.href} class="flex min-h-11 items-center px-2 text-[15px] font-medium text-ink" data-close-menu>{l.label}</a></li>
+          ))}
+        </ul>
+        <a href={primaryCta.href} class="btn btn-ink w-full" data-close-menu>{primaryCta.label}</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<style>
+  :global(.nav-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--color-ink-2);
+    transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+  }
+  :global(.nav-link:hover),
+  :global(.nav-link[aria-expanded='true']) {
+    color: var(--color-ink);
+    background: var(--color-canvas);
+  }
+  :global(.nav-link[aria-expanded='true'] .chev) {
+    transform: rotate(180deg);
+  }
+  :global(.dropdown) {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 12px);
+    width: 300px;
+    translate: -50% 0;
+    padding: 8px;
+    border-radius: 18px;
+    border: 1px solid var(--color-line);
+    background: #fff;
+    box-shadow: 0 24px 48px -20px rgb(3 25 91 / 0.28), var(--shadow-lift);
+    transform-origin: top center;
+    animation: drop-in 220ms var(--ease-out-expo);
+  }
+  :global(.dropdown)::before {
+    content: '';
+    position: absolute;
+    inset: -14px 0 auto;
+    height: 14px;
+  }
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+  :global(.dropdown-item) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 8px;
+    border-radius: 12px;
+    transition: background-color var(--dur-fast) ease;
+  }
+  :global(.dropdown-item:hover) {
+    background: var(--color-canvas);
+  }
+  :global(.dropdown-icon) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--color-tint);
+    color: var(--color-accent-ink);
+  }
+  .mobile-panel {
+    border-top: 1px solid var(--color-line);
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    animation: drop-in 220ms var(--ease-out-expo);
+  }
+  .burger {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 10px;
+  }
+  .burger i {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.75px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 280ms var(--ease-out-expo), top 280ms var(--ease-out-expo);
+  }
+  .burger i:first-child {
+    top: 0;
+  }
+  .burger i:last-child {
+    top: 8px;
+  }
+  [aria-expanded='true'] .burger i:first-child {
+    top: 4px;
+    transform: rotate(45deg);
+  }
+  [aria-expanded='true'] .burger i:last-child {
+    top: 4px;
+    transform: rotate(-45deg);
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+
+  function setOpen(btn: HTMLButtonElement, open: boolean) {
+    const panel = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+    if (!panel) return;
+    btn.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  }
+
+  // Menus suspensos: abrem no hover (ponteiro fino) e no clique/teclado.
+  const dropdowns = Array.from(document.querySelectorAll<HTMLElement>('[data-dropdown]'));
+  const closeAll = (except?: HTMLButtonElement) =>
+    dropdowns.forEach((d) => {
+      const b = d.querySelector<HTMLButtonElement>('button');
+      if (b && b !== except) setOpen(b, false);
+    });
+
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  for (const d of dropdowns) {
+    const btn = d.querySelector<HTMLButtonElement>('button')!;
+    let timer: number | undefined;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      closeAll(btn);
+      setOpen(btn, open);
+    });
+    if (finePointer) {
+      d.addEventListener('pointerenter', () => {
+        clearTimeout(timer);
+        closeAll(btn);
+        setOpen(btn, true);
+      });
+      d.addEventListener('pointerleave', () => {
+        timer = window.setTimeout(() => setOpen(btn, false), 120);
+      });
+    }
+    d.addEventListener('focusout', (e) => {
+      if (!d.contains(e.relatedTarget as Node)) setOpen(btn, false);
+    });
+    d.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(btn, false)));
+  }
+
+  // Menu do celular.
+  const toggle = document.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+  const setMobile = (open: boolean) => {
+    if (!toggle) return;
+    setOpen(toggle, open);
+    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  };
+  toggle?.addEventListener('click', () => setMobile(toggle.getAttribute('aria-expanded') !== 'true'));
+  document.querySelectorAll('[data-close-menu]').forEach((el) => el.addEventListener('click', () => setMobile(false)));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    closeAll();
+    if (toggle?.getAttribute('aria-expanded') === 'true') {
+      setMobile(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (nav && !nav.contains(e.target as Node)) {
+      closeAll();
+      setMobile(false);
+    }
+  });
+</script>

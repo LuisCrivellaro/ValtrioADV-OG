@@ -1,0 +1,124 @@
+---
+import SectionBadge from '@/components/ui/SectionBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+/* Ferramentas do dia a dia do escritório, representadas por categoria (integrações previstas). */
+type Tile = { icon?: string; label?: string; filled?: boolean };
+const rowA: Tile[] = [
+  {}, { icon: 'MessageCircle', label: 'Mensagens', filled: true }, {}, { icon: 'Mail', label: 'E-mail' }, {},
+  { icon: 'CalendarDays', label: 'Agenda', filled: true }, {}, {}, { icon: 'FolderOpen', label: 'Arquivos' },
+  { icon: 'Signature', label: 'Assinatura', filled: true }, {}, { icon: 'Video', label: 'Videochamada' }, {},
+];
+const rowB: Tile[] = [
+  { icon: 'Send', label: 'Telegram' }, {}, { icon: 'CreditCard', label: 'Cobrança', filled: true }, {}, {},
+  { icon: 'Landmark', label: 'Tribunais' }, {}, { icon: 'Database', label: 'Sistemas jurídicos', filled: true }, {},
+  {}, { icon: 'FileText', label: 'Documentos' }, {}, { icon: 'Scale', label: 'Processos', filled: true },
+];
+---
+
+<section class="overflow-x-clip py-24 sm:py-28" aria-labelledby="stack-title">
+  <div class="container-site flex flex-col items-center text-center">
+    <span data-reveal><SectionBadge n="01" label="Canais e ferramentas" /></span>
+    <h2 id="stack-title" class="h-section mt-5 max-w-[17ch]" data-reveal style="--reveal-delay:80">
+      Conecta onde o escritório já trabalha.
+    </h2>
+    <p class="lead mt-4 max-w-[46ch]" data-reveal style="--reveal-delay:160">
+      Mensagens, agenda, arquivos, assinatura e cobrança chegam ao mesmo caso. As integrações estão
+      previstas e rodam sempre pelo servidor.
+    </p>
+  </div>
+
+  <div class="tiles mt-14" data-reveal style="--reveal-delay:220">
+    {[rowA, rowB].map((row, r) => (
+      <div class:list={['tile-row', r === 1 && 'tile-row--rev']}>
+        {[0, 1].map((copy) => (
+          <ul class="tile-track" aria-hidden={copy === 1 ? 'true' : undefined} role="list">
+            {row.map((t) => (
+              <li class:list={['tile', t.icon ? (t.filled ? 'tile--filled' : 'tile--icon') : 'tile--empty']}>
+                {t.icon ? (
+                  <Icon name={t.icon} size={26} stroke={1.7} label={copy === 0 ? t.label : undefined} />
+                ) : (
+                  <span class="dots" aria-hidden="true">{Array.from({ length: 9 }, () => <i />)}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .tiles {
+    display: grid;
+    gap: 14px;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .tile-row {
+    display: flex;
+    width: max-content;
+    animation: drift 70s linear infinite;
+  }
+  .tile-row--rev {
+    animation-direction: reverse;
+    margin-left: -44px;
+  }
+  .tile-track {
+    display: flex;
+    gap: 14px;
+    padding-right: 14px;
+  }
+  @keyframes drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .tile {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 26%;
+    transition: transform var(--dur-base) var(--ease-out-expo);
+  }
+  .tile:hover {
+    transform: translateY(-3px);
+  }
+  .tile--filled {
+    background: var(--color-accent);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 10px 24px -14px rgb(25 81 252 / 0.8);
+  }
+  .tile--icon {
+    background: #fff;
+    color: var(--color-accent-ink);
+    border: 1px solid var(--color-line);
+  }
+  .tile--empty {
+    border: 1px solid var(--color-line);
+    background: rgb(255 255 255 / 0.5);
+  }
+  .dots {
+    display: grid;
+    grid-template-columns: repeat(3, 4px);
+    gap: 6px;
+  }
+  .dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-brand-100);
+  }
+  @media (max-width: 640px) {
+    .tile {
+      width: 64px;
+      height: 64px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile-row {
+      animation: none;
+    }
+  }
+</style>

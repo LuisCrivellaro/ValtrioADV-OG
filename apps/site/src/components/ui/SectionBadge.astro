@@ -1,0 +1,6 @@
+---
+/** Pílula numerada que abre cada seção (padrão do Metrivo). */
+interface Props { n: string; label: string; class?: string }
+const { n, label, class: className } = Astro.props;
+---
+<span class:list={['section-badge', className]}><span aria-hidden="true">{n}</span>{label}</span>

@@ -1,0 +1,9 @@
+---
+/** Mini gráfico de barras decorativo (rodapé de seção e estatísticas do Metrivo). */
+interface Props { count?: number; seed?: number; class?: string; accent?: number }
+const { count = 24, seed = 3, class: className, accent = 0 } = Astro.props;
+const h = Array.from({ length: count }, (_, i) => 3 + ((i * 7 + seed * 13) % 11));
+---
+<span class:list={['bars', className]} aria-hidden="true" data-bars>
+  {h.map((v, i) => <i style={`height:${v}px${i >= count - accent ? ';background:var(--color-accent)' : ''}`} />)}
+</span>

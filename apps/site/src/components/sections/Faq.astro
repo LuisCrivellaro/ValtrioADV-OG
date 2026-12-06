@@ -1,0 +1,110 @@
+---
+import SectionBadge from '@/components/ui/SectionBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { faq, primaryCta } from '@/content/site';
+---
+
+<section id="duvidas" class="py-24 sm:py-28" aria-labelledby="duvidas-title">
+  <div class="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+    <div class="lg:sticky lg:top-28 lg:self-start">
+      <div data-reveal>
+        <SectionBadge n="10" label="Dúvidas" />
+        <h2 id="duvidas-title" class="h-section mt-5 max-w-[14ch]">Perguntas, respondidas.</h2>
+      </div>
+      <div class="card mt-8 p-6" data-reveal style="--reveal-delay:120">
+        <p class="text-[17px] font-medium">Ainda tem uma pergunta?</p>
+        <p class="mt-2 text-[15px] leading-6 text-muted">
+          O produto está em desenvolvimento. Deixe seu e-mail na lista e avisamos quando houver novidades.
+        </p>
+        <a href={primaryCta.href} class="btn btn-ink mt-5">
+          {primaryCta.label}<Icon name="ArrowRight" size={16} />
+        </a>
+      </div>
+    </div>
+
+    <div class="faq" data-reveal style="--reveal-delay:80">
+      {faq.map((item, i) => (
+        <details class="faq-item" name="duvidas" open={i === 0}>
+          <summary>
+            <span>{item.q}</span>
+            <span class="faq-icon" aria-hidden="true"><Icon name="Plus" size={16} /></span>
+          </summary>
+          <div class="faq-body">
+            <p>{item.a}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    border-top: 1px solid var(--color-line);
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--color-line);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    padding: 18px 0;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover span:first-child {
+    color: var(--color-accent-ink);
+  }
+  .faq-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--color-line-strong);
+    background: #fff;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .faq-icon :global(svg) {
+    transition: transform var(--dur-base) var(--ease-out-expo);
+  }
+  .faq-item[open] .faq-icon :global(svg) {
+    transform: rotate(45deg);
+  }
+  .faq-item[open] .faq-icon {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #fff;
+  }
+  .faq-body p {
+    max-width: 62ch;
+    padding-bottom: 22px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+  /* Abertura suave onde o navegador permite animar o conteúdo de <details>. */
+  @supports (interpolate-size: allow-keywords) {
+    .faq-item {
+      interpolate-size: allow-keywords;
+    }
+    .faq-item::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height 450ms var(--ease-out-expo), content-visibility 450ms allow-discrete;
+    }
+    .faq-item[open]::details-content {
+      height: auto;
+    }
+  }
+</style>

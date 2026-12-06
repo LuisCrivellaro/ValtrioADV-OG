@@ -1,0 +1,298 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { primaryCta } from '@/content/site';
+
+/* Entradas bagunçadas (à esquerda) que convergem no caso e saem em linha reta (à direita). */
+const sources = [
+  { label: 'WhatsApp', y: 58, text: 'oi doutora, fui demitido sexta e não recebi nada… consigo marcar uma conversa??' },
+  { label: 'E-mail', y: 132, text: 'RES: RES: ENC: segue RG e comprovante (versão final 2).pdf' },
+  { label: 'Planilha', y: 212, text: 'prazos_2026_v7.xlsx · linha 48 · esse vence quando?' },
+  { label: 'Pasta', y: 284, text: 'contrato_assinado_FINAL_agora_vai (1).pdf' },
+];
+const node = { x: 720, y: 180 };
+const out =
+  'Consulta marcada para quinta, 14h ✓   Contrato assinado ✓   Documentos conferidos ✓   Minuta aprovada pelo advogado ✓   Protocolo com recibo ✓   Andamento explicado ao cliente ✓   ';
+const statuses = [
+  'Consulta marcada com horário real',
+  'Checklist aprovada pelo advogado',
+  'Minuta enviada para auditoria',
+  'Prazo fatal no painel de hoje',
+];
+---
+
+<section id="topo" class="hero on-dark relative isolate overflow-hidden bg-night" aria-labelledby="hero-title">
+  <div class="container-site relative z-10 flex flex-col items-center pt-[132px] text-center sm:pt-[150px]">
+    <a href={primaryCta.href} class="announce hero-in" style="--i:0">
+      <span class="whitespace-nowrap rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink">Em breve</span>
+      <span class="whitespace-nowrap"><span class="sm:hidden">Em desenvolvimento</span><span class="hidden sm:inline">O Valtrio ADV está em desenvolvimento</span></span>
+      <Icon name="ArrowRight" size={14} />
+    </a>
+
+    <h1 id="hero-title" class="h-display mt-7 max-w-[13ch] lg:max-w-none">
+      <span class="hero-in inline-block" style="--i:1">Seu escritório,</span>{' '}
+      <span class="hero-in inline-block" style="--i:2">em ordem.</span>
+    </h1>
+
+    <p class="hero-in mt-6 max-w-[46ch] text-[17px] leading-[1.55] text-white/75" style="--i:3">
+      O Valtrio ADV reúne atendimento, documentos, peças e prazos no mesmo caso. A IA cuida do trabalho
+      repetitivo e o advogado aprova o que é jurídico.
+    </p>
+
+    <div class="hero-in mt-8 flex flex-wrap items-center justify-center gap-3" style="--i:4">
+      <a href={primaryCta.href} class="btn btn-light">{primaryCta.label}</a>
+      <a href="#como-funciona" class="btn btn-ghost-dark">Ver como funciona</a>
+    </div>
+
+    <ul class="hero-in mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-white/70" style="--i:5">
+      <li class="inline-flex items-center gap-2">
+        <Icon name="Building2" size={15} class="text-glow" />
+        Nascido da operação real de um escritório
+      </li>
+      <li class="inline-flex items-center gap-2">
+        <Icon name="ShieldCheck" size={15} class="text-glow" />
+        LGPD desde a arquitetura
+      </li>
+    </ul>
+  </div>
+
+  <!-- Antes e depois: canais soltos convergem no caso -->
+  <div class="relative mt-6 sm:mt-2" aria-hidden="true">
+    <div class="container-site relative flex justify-between pb-1 text-[12px] text-white/55">
+      <span class="inline-flex items-center gap-2"><i class="size-1.5 rounded-full bg-white/40"></i>Antes do Valtrio</span>
+      <span class="inline-flex items-center gap-2">Com o Valtrio<i class="size-1.5 rounded-full bg-glow"></i></span>
+    </div>
+
+    <div class="flow relative">
+      <svg class="flow-svg" viewBox="0 0 1440 340" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="fade-in" x1="0" x2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity="0" />
+            <stop offset=".12" stop-color="#fff" stop-opacity="1" />
+            <stop offset=".88" stop-color="#fff" stop-opacity="1" />
+            <stop offset="1" stop-color="#fff" stop-opacity="0" />
+          </linearGradient>
+          <mask id="flow-mask"><rect width="1440" height="340" fill="url(#fade-in)" /></mask>
+          {sources.map((s, i) => (
+            <path id={`src-${i}`} d={`M0 ${s.y} C 330 ${s.y}, 440 ${node.y}, ${node.x - 40} ${node.y}`} />
+          ))}
+          <path id="out-line" d={`M ${node.x + 40} ${node.y} L 1440 ${node.y}`} />
+        </defs>
+
+        <g mask="url(#flow-mask)">
+          {sources.map((s, i) => (
+            <g>
+              <use href={`#src-${i}`} class="flow-line" />
+              <text class="flow-text">
+                <textPath href={`#src-${i}`} startOffset="0%">
+                  {s.text}
+                  <animate attributeName="startOffset" from="-70%" to="100%" dur={`${13 + i * 2}s`} begin={`${-i * 3.2}s`} repeatCount="indefinite" />
+                </textPath>
+              </text>
+              <circle cx="48" cy={s.y} r="3" class="flow-dot" />
+            </g>
+          ))}
+          <use href="#out-line" class="flow-line flow-line--out" />
+          <text class="flow-text flow-text--out">
+            <textPath href="#out-line" startOffset="0%">
+              {out}{out}
+              <animate attributeName="startOffset" from="-100%" to="0%" dur="36s" repeatCount="indefinite" />
+            </textPath>
+          </text>
+        </g>
+      </svg>
+
+      <div class="source-labels container-site pointer-events-none absolute inset-0">
+        {sources.map((s) => (
+          <span class="source-label" style={`top:${(s.y / 340) * 100}%`}>{s.label}</span>
+        ))}
+      </div>
+
+      <div class="hub" style={`top:${(node.y / 340) * 100}%`}>
+        <span class="hub-ring"></span>
+        <span class="hub-core"><Icon name="Workflow" size={26} stroke={1.8} /></span>
+        <span class="status" data-hero-status>
+          <Icon name="Check" size={14} stroke={2.2} />
+          <span data-hero-status-text>{statuses[0]}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-hero-statuses set:html={JSON.stringify(statuses)} />
+</section>
+
+<style>
+  .hero {
+    padding-bottom: 24px;
+  }
+  .announce {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 4px 12px 4px 5px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.06);
+    font-size: 13px;
+    color: rgb(255 255 255 / 0.85);
+    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  }
+  .announce:hover {
+    background: rgb(255 255 255 / 0.1);
+    border-color: rgb(255 255 255 / 0.28);
+  }
+
+  /* Entrada da primeira dobra: sequência curta, de cima para baixo */
+  .hero-in {
+    animation: hero-in 1s var(--ease-out-expo) both;
+    animation-delay: calc(0.25s + var(--i) * 0.09s);
+  }
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(8px);
+    }
+  }
+
+  .flow {
+    height: clamp(240px, 26vw, 340px);
+  }
+  .flow-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .flow-line {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.14);
+    stroke-width: 1.2;
+  }
+  .flow-line--out {
+    stroke: rgb(106 185 254 / 0.5);
+    stroke-width: 1.6;
+  }
+  .flow-text {
+    fill: rgb(255 255 255 / 0.62);
+    font-size: 15px;
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+    dominant-baseline: central;
+  }
+  .flow-text--out {
+    fill: rgb(203 233 253 / 0.95);
+    font-size: 15.5px;
+    font-weight: 500;
+  }
+  .flow-dot {
+    fill: rgb(255 255 255 / 0.4);
+  }
+  .source-labels .source-label {
+    position: absolute;
+    translate: 0 -150%;
+    font-size: 12px;
+    color: rgb(255 255 255 / 0.55);
+  }
+  .hub {
+    position: absolute;
+    left: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+  }
+  .hub-core {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 999px;
+    background: var(--color-glow);
+    color: var(--color-ink);
+    box-shadow: 0 0 0 10px rgb(106 185 254 / 0.12), 0 0 0 24px rgb(106 185 254 / 0.06);
+  }
+  .hub-ring {
+    position: absolute;
+    width: 68px;
+    height: 68px;
+    border-radius: 999px;
+    border: 1px solid rgb(106 185 254 / 0.6);
+    animation: pulse 2.8s var(--ease-out-quart) infinite;
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+  .status {
+    position: absolute;
+    bottom: calc(100% + 26px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--color-brand-100);
+    color: var(--color-ink);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: var(--shadow-float);
+    transition: opacity 260ms ease, transform 420ms var(--ease-out-expo), filter 260ms ease;
+  }
+  .status.is-swapping {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+  @media (max-width: 640px) {
+    .source-labels {
+      display: none;
+    }
+    .flow-text {
+      font-size: 17px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hub-ring {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '@/scripts/motion-prefs';
+
+  const svg = document.querySelector<SVGSVGElement>('.flow-svg');
+  // Movimento reduzido: congela as linhas de texto no meio do percurso.
+  if (reducedMotion() && svg) {
+    svg.pauseAnimations();
+    svg.setCurrentTime(6);
+  }
+
+  const status = document.querySelector<HTMLElement>('[data-hero-status]');
+  const label = document.querySelector<HTMLElement>('[data-hero-status-text]');
+  const raw = document.querySelector('[data-hero-statuses]')?.textContent ?? '[]';
+  const list: string[] = JSON.parse(raw);
+  if (status && label && list.length > 1 && !reducedMotion()) {
+    let i = 0;
+    window.setInterval(() => {
+      if (document.hidden) return;
+      i = (i + 1) % list.length;
+      status.classList.add('is-swapping');
+      window.setTimeout(() => {
+        label.textContent = list[i] ?? '';
+        status.classList.remove('is-swapping');
+      }, 280);
+    }, 3200);
+  }
+</script>

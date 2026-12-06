@@ -1,0 +1,100 @@
+---
+import SectionHead from '@/components/ui/SectionHead.astro';
+import LinkRow from '@/components/ui/LinkRow.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+/* No Metrivo, esta seção traz artigos do blog. Sem blog, ela mostra os princípios do produto. */
+const items = [
+  {
+    tag: 'Inteligência artificial',
+    n: '01',
+    icon: 'Scale',
+    title: 'A IA nunca decide sozinha.',
+    text: 'Ela prepara, sugere e confere. Checklist, minuta e protocolo só avançam com aprovação de um advogado, validada no servidor.',
+    tone: 'a',
+  },
+  {
+    tag: 'Arquitetura',
+    n: '02',
+    icon: 'Building2',
+    title: 'Cada escritório com seus dados.',
+    text: 'Vários escritórios na mesma plataforma, com isolamento imposto na camada de dados e configurações próprias.',
+    tone: 'b',
+  },
+  {
+    tag: 'Privacidade',
+    n: '03',
+    icon: 'ShieldCheck',
+    title: 'LGPD desde a arquitetura.',
+    text: 'Documentos em armazenamento privado, segredos só no servidor e dados fictícios em testes e demonstrações.',
+    tone: 'c',
+  },
+];
+---
+
+<section id="principios" class="py-24 sm:py-28" aria-labelledby="principios-title">
+  <div class="container-site">
+    <SectionHead
+      n="09"
+      label="Princípios"
+      id="principios-title"
+      title="Como o produto é construído."
+      aside="Regras que valem para todo o Valtrio ADV, em qualquer módulo e em qualquer plano."
+    />
+
+    <div class="mt-12 grid gap-4 md:grid-cols-3">
+      {items.map((it, i) => (
+        <article class="card group overflow-hidden" data-reveal style={`--reveal-delay:${i * 80}`}>
+          <div class:list={['thumb', `tone-${it.tone}`]} aria-hidden="true">
+            <span class="thumb-icon"><Icon name={it.icon} size={26} /></span>
+          </div>
+          <div class="p-6">
+            <p class="flex items-center gap-2 text-[13px] text-muted">
+              <span>{it.tag}</span><span aria-hidden="true">·</span><span class="tabular">Princípio {it.n}</span>
+            </p>
+            <h3 class="h-card mt-2">{it.title}</h3>
+            <p class="mt-2 text-[15px] leading-6 text-muted">{it.text}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <LinkRow href="#duvidas" label="Ver perguntas frequentes" seed={9} />
+  </div>
+</section>
+
+<style>
+  .thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    margin: 8px 8px 0;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .tone-a {
+    background: radial-gradient(80% 90% at 20% 10%, #6ab9fe 0%, #1951fc 45%, #03195b 100%);
+  }
+  .tone-b {
+    background: radial-gradient(80% 90% at 80% 10%, #cbe9fd 0%, #3781fc 45%, #0b2cb1 100%);
+  }
+  .tone-c {
+    background: radial-gradient(90% 90% at 50% 0%, #1951fc 0%, #03195b 60%, #000 100%);
+  }
+  .thumb-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    color: #fff;
+    background: rgb(255 255 255 / 0.12);
+    border: 1px solid rgb(255 255 255 / 0.28);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+    transition: transform 600ms var(--ease-out-expo);
+  }
+  .group:hover .thumb-icon {
+    transform: translateY(-4px) scale(1.04);
+  }
+</style>

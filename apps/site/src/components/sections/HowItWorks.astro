@@ -1,0 +1,298 @@
+---
+import SectionBadge from '@/components/ui/SectionBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const steps = [
+  {
+    tag: '01 / Atendimento',
+    title: 'Mensagem solta entra, atendimento organizado sai.',
+    text: 'A assistente acolhe o cliente, entende o assunto e oferece horários conferidos na agenda real. Pergunta jurídica vira rascunho para a equipe.',
+    chip: 'Horários da agenda real',
+  },
+  {
+    tag: '02 / Produção',
+    title: 'A IA prepara. O advogado aprova.',
+    text: 'Documentos organizados pelo conteúdo, minuta com fatos e fontes e auditoria em 16 categorias. A peça só segue com a aprovação de um advogado.',
+    chip: 'Aprovação obrigatória',
+  },
+  {
+    tag: '03 / Protocolo e andamentos',
+    title: 'Prazos e andamentos sem surpresa.',
+    text: 'O protocolo só conta com o recibo do tribunal. Cada andamento vira prazo no painel e um aviso ao cliente em linguagem simples, revisado antes do envio.',
+    chip: 'Recibo do tribunal',
+  },
+];
+---
+
+<section id="como-funciona" class="py-24 sm:py-28" aria-labelledby="how-title">
+  <div class="container-site">
+    <div class="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+      <div data-reveal>
+        <SectionBadge n="03" label="Como funciona" />
+        <h2 id="how-title" class="h-section mt-5">Veja um caso andar.</h2>
+      </div>
+      <p class="max-w-[30ch] text-[14px] leading-6 text-muted md:mb-2 md:text-right" data-reveal style="--reveal-delay:120">
+        Um caso fictício de direito do trabalho, do primeiro “oi” ao andamento do processo.
+      </p>
+    </div>
+  </div>
+
+  <div class="how" data-how style={`--steps:${steps.length}`}>
+    <div class="how-sticky container-site">
+      <ol class="how-steps" role="list">
+        {steps.map((s, i) => (
+          <li class="how-step" data-step={i} aria-current={i === 0 ? 'step' : undefined}>
+            <p class="text-[12px] text-muted">{s.tag}</p>
+            <h3 class="mt-1.5 text-[17px] font-medium leading-snug tracking-[-0.01em]">{s.title}</h3>
+            <div class="how-detail">
+              <p class="mt-2 text-[14px] leading-[1.55] text-muted">{s.text}</p>
+              <div class="mt-4 flex items-center gap-3">
+                <span class="chip">{s.chip}</span>
+                <span class="how-progress" aria-hidden="true"><i></i></span>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="how-visual" aria-hidden="true">
+        <div class="glass-stack">
+          {Array.from({ length: 6 }, (_, i) => <span style={`--g:${i}`} />)}
+        </div>
+
+        <!-- 01: conversa -->
+        <div class="overlay" data-overlay="0">
+          <p class="flex items-center gap-1.5 text-[11px] text-muted">
+            <Icon name="MessageCircle" size={12} /> Assistente → Carla · qui, 09:12
+          </p>
+          <div class="mt-2 flex gap-2.5">
+            <span class="grid size-8 flex-none place-items-center rounded-full bg-ink text-white"><Icon name="Sparkles" size={15} /></span>
+            <p class="text-[14px] leading-[1.45]">
+              <span class="block text-[12px] text-muted">Assistente virtual</span>
+              Oi, Carla! Para a consulta online tenho quinta, às 14h, ou sexta, às 10h. Qual fica melhor?
+            </p>
+          </div>
+          <p class="chip mt-3"><Icon name="CalendarDays" size={12} />Horários conferidos na agenda</p>
+        </div>
+
+        <!-- 02: aprovação -->
+        <div class="overlay" data-overlay="1">
+          <p class="text-[11px] text-muted">Minuta · ação trabalhista · versão 3</p>
+          <ul class="mt-3 grid gap-2 text-[13px]">
+            <li class="flex items-center gap-2"><Icon name="CircleCheck" size={15} class="text-accent" />Checklist aprovada por advogado</li>
+            <li class="flex items-center gap-2"><Icon name="CircleCheck" size={15} class="text-accent" />Auditoria: 16 de 16 categorias</li>
+            <li class="flex items-center gap-2 text-muted"><Icon name="Hourglass" size={15} />Aguardando aprovação da minuta</li>
+          </ul>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <span class="btn btn-ink h-9 min-h-9 text-[13px]">Aprovar minuta</span>
+            <span class="btn btn-outline h-9 min-h-9 text-[13px]">Pedir ajustes</span>
+          </div>
+        </div>
+
+        <!-- 03: andamento -->
+        <div class="overlay" data-overlay="2">
+          <p class="flex items-center gap-1.5 text-[11px] text-muted"><Icon name="Landmark" size={12} />Andamento recebido · processo 0001234-56</p>
+          <p class="mt-2 text-[14px] font-medium">Audiência designada para 12/01, às 14h</p>
+          <div class="mt-3 rounded-lg bg-canvas p-3 text-[13px] leading-[1.45] text-ink-2">
+            Aviso ao cliente: “Carla, sua audiência foi marcada para 12 de janeiro, às 14h. Vamos te orientar antes.”
+          </div>
+          <p class="chip mt-3"><Icon name="UserCheck" size={12} />Revisado antes do envio</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .how {
+    position: relative;
+    margin-top: 40px;
+  }
+  .how-sticky {
+    display: grid;
+    gap: 24px;
+  }
+  .how-steps {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .how-step {
+    padding: 16px 18px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    transition: background-color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;
+  }
+  .how-step h3 {
+    color: var(--color-ink-2);
+  }
+  .how-step[aria-current='step'] {
+    background: #fff;
+    border-color: var(--color-line);
+    box-shadow: var(--shadow-card);
+  }
+  .how-step[aria-current='step'] h3 {
+    color: var(--color-ink);
+  }
+  .how-progress {
+    flex: 1;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-line);
+    overflow: hidden;
+  }
+  .how-progress i {
+    display: block;
+    height: 100%;
+    width: calc(var(--p, 0) * 100%);
+    background: var(--color-ink);
+  }
+  .how-visual {
+    position: relative;
+    min-height: 420px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: radial-gradient(90% 80% at 70% 20%, #0b2cb1 0%, #03195b 55%, #000 100%);
+  }
+  /* Pílulas de vidro: a própria paleta de referência como cenário */
+  .glass-stack {
+    position: absolute;
+    right: -6%;
+    top: 50%;
+    width: 64%;
+    translate: 0 -50%;
+    display: grid;
+    gap: 0;
+    transform: rotate(-8deg);
+  }
+  .glass-stack span {
+    height: 74px;
+    margin-top: -22px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 18px 40px -18px rgb(0 0 0 / 0.6);
+  }
+  .glass-stack span:nth-child(1) { background: linear-gradient(180deg, #0b2cb1, #03195b); }
+  .glass-stack span:nth-child(2) { background: linear-gradient(180deg, #1951fc, #0b2cb1); }
+  .glass-stack span:nth-child(3) { background: linear-gradient(180deg, #3781fc, #1951fc); }
+  .glass-stack span:nth-child(4) { background: linear-gradient(180deg, #6ab9fe, #3781fc); }
+  .glass-stack span:nth-child(5) { background: linear-gradient(180deg, #cbe9fd, #6ab9fe); }
+  .glass-stack span:nth-child(6) { background: linear-gradient(180deg, #ffffff, #cbe9fd); }
+
+  .overlay {
+    position: relative;
+    z-index: 1;
+    width: min(360px, calc(100% - 32px));
+    margin: 16px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--shadow-float);
+  }
+
+  @media (min-width: 1024px) {
+    .how {
+      height: calc(var(--steps) * 80vh + 20vh);
+    }
+    .how-sticky {
+      position: sticky;
+      top: 96px;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      height: min(560px, calc(100vh - 128px));
+    }
+    .how-visual {
+      height: 100%;
+    }
+    .how-detail {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 500ms var(--ease-out-expo), opacity 400ms ease;
+    }
+    .how-detail > * {
+      min-height: 0;
+      overflow: hidden;
+    }
+    .how-step[aria-current='step'] .how-detail {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .how-detail {
+      /* filhos em linha única para o truque de altura */
+      display: grid;
+    }
+    .overlay {
+      position: absolute;
+      left: 7%;
+      bottom: 9%;
+      margin: 0;
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      filter: blur(6px);
+      transition: opacity 500ms ease, transform 700ms var(--ease-out-expo), filter 500ms ease;
+    }
+    .overlay.is-active {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @media (max-width: 1023px) {
+    .how-visual {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px 0;
+    }
+    .how-progress {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '@/scripts/motion-prefs';
+
+  const root = document.querySelector<HTMLElement>('[data-how]');
+  const desktop = window.matchMedia('(min-width: 1024px)');
+  if (root) {
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-step]'));
+    const overlays = Array.from(root.querySelectorAll<HTMLElement>('[data-overlay]'));
+    let current = -1;
+
+    const activate = (i: number) => {
+      if (i === current) return;
+      current = i;
+      steps.forEach((s, j) => (j === i ? s.setAttribute('aria-current', 'step') : s.removeAttribute('aria-current')));
+      overlays.forEach((o, j) => o.classList.toggle('is-active', j === i));
+    };
+
+    // A rolagem dentro da seção fixa escolhe a etapa e enche a barra de progresso.
+    const update = () => {
+      if (!desktop.matches) return;
+      const r = root.getBoundingClientRect();
+      const total = r.height - window.innerHeight * 0.6;
+      const p = Math.min(0.999, Math.max(0, -r.top / total));
+      const n = steps.length;
+      const i = Math.floor(p * n);
+      activate(i);
+      const local = p * n - i;
+      steps[i]?.style.setProperty('--p', reducedMotion() ? '1' : String(local));
+    };
+
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          update();
+        });
+      }
+    }, { passive: true });
+    desktop.addEventListener('change', update);
+    activate(0);
+    update();
+  }
+</script>

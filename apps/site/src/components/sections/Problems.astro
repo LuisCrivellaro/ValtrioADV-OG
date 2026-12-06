@@ -1,0 +1,78 @@
+---
+import SectionHead from '@/components/ui/SectionHead.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+/* Problemas e respostas: README, seções 2 e 4. Sem depoimentos inventados. */
+const items = [
+  {
+    icon: 'Repeat',
+    problem: 'Trabalho operacional repetitivo',
+    detail: 'Responder as mesmas perguntas, marcar consultas, pedir e conferir documentos.',
+    answer: 'A assistente atende, agenda e pede os documentos-base. A equipe entra quando precisa.',
+  },
+  {
+    icon: 'Shapes',
+    problem: 'Informação fragmentada',
+    detail: 'O histórico fica dividido entre conversa, pasta e sistema.',
+    answer: 'Conversas, documentos, peças e prazos ligados ao mesmo caso.',
+  },
+  {
+    icon: 'FileWarning',
+    problem: 'Risco de erro nas peças',
+    detail: 'Documento faltando, fato novo esquecido, valor inconsistente.',
+    answer: 'Auditoria em 16 categorias antes da revisão do advogado.',
+  },
+  {
+    icon: 'CalendarX2',
+    problem: 'Prazos e andamentos perdidos',
+    detail: 'Movimentações que não chegam a quem precisa agir.',
+    answer: 'Cada andamento vira prazo no painel, com responsável.',
+  },
+  {
+    icon: 'ShieldOff',
+    problem: 'IA usada sem controle',
+    detail: 'Ferramentas genéricas ignoram etapas, aprovações e sigilo.',
+    answer: 'IA dentro do fluxo, no servidor, com aprovação humana travada.',
+  },
+];
+---
+
+<section id="problemas" class="py-24 sm:py-28" aria-labelledby="problemas-title">
+  <div class="container-site">
+    <SectionHead
+      n="05"
+      label="Problemas"
+      id="problemas-title"
+      title="O que trava um escritório hoje."
+      aside="Os problemas vêm da rotina real de um escritório. As respostas são o que o Valtrio ADV foi desenhado para fazer."
+    />
+
+    <div class="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <article class="on-dark bg-night flex flex-col justify-between rounded-[20px] p-7 md:row-span-2 lg:row-span-1" data-reveal>
+        <Icon name="Quote" size={28} class="text-glow" />
+        <p class="mt-8 text-[22px] font-medium leading-[1.3] tracking-[-0.02em]">
+          WhatsApp, agenda, pasta, sistema jurídico, planilha de prazos e editor de texto. Seis ferramentas para um caso só.
+        </p>
+        <p class="mt-8 text-[13px] text-white/70">A rotina que o produto quer substituir</p>
+      </article>
+
+      {items.map((it, i) => (
+        <article class="card flex flex-col p-6" data-reveal style={`--reveal-delay:${(i + 1) * 60}`}>
+          <div class="flex items-center gap-3">
+            <span class="grid size-9 flex-none place-items-center rounded-[10px] bg-alert-tint text-alert-ink">
+              <Icon name={it.icon} size={17} />
+            </span>
+            <h3 class="text-[17px] font-medium leading-snug tracking-[-0.01em]">{it.problem}</h3>
+          </div>
+          <p class="mt-3 text-[15px] leading-6 text-muted">{it.detail}</p>
+          <div class="mt-auto pt-5">
+            <div class="flex gap-2.5 border-t border-line pt-4 text-[14px] leading-[1.5] text-ink-2">
+              <Icon name="CornerDownRight" size={16} class="mt-0.5 flex-none text-accent" />
+              <p><span class="sr-only">No Valtrio ADV: </span>{it.answer}</p>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

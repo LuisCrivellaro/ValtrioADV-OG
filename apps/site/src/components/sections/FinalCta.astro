@@ -1,0 +1,89 @@
+---
+import SectionBadge from '@/components/ui/SectionBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { primaryCta } from '@/content/site';
+
+/* Eventos de um caso fictício, no lugar do registro de atividades do Metrivo. */
+const events = [
+  'Consulta marcada para quinta, 14h ✓',
+  'Documentos-base recebidos ✓',
+  'Checklist aprovada por advogado ✓',
+  'Auditoria: 16 de 16 categorias ✓',
+  'Minuta aprovada (versão 3) ✓',
+  'Protocolo com recibo do tribunal ✓',
+  'Aviso ao cliente revisado ✓',
+];
+const line = Array.from({ length: 3 }, () => events.join('   ')).join('   ');
+---
+
+<section class="on-dark bg-night relative overflow-hidden py-24 sm:py-32" aria-labelledby="cta-title">
+  <div class="container-site relative z-10 text-center">
+    <div data-reveal><SectionBadge n="11" label="Em breve" /></div>
+    <h2 id="cta-title" class="h-section mx-auto mt-5 max-w-[18ch]" data-reveal style="--reveal-delay:80">
+      Coloque o escritório em ordem.
+    </h2>
+    <p class="mx-auto mt-4 max-w-[46ch] text-[17px] leading-[1.55] text-white/75" data-reveal style="--reveal-delay:140">
+      O Valtrio ADV está em desenvolvimento. Deixe seu e-mail e avisamos quando abrir.
+    </p>
+  </div>
+
+  <div class="curve" aria-hidden="true">
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <path id="cta-curve" d="M -200 200 C 300 40, 1140 40, 1640 200" />
+        <linearGradient id="cta-fade" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0" />
+          <stop offset="0.18" stop-color="#fff" stop-opacity="1" />
+          <stop offset="0.82" stop-color="#fff" stop-opacity="1" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </linearGradient>
+        <mask id="cta-mask"><rect width="1440" height="260" fill="url(#cta-fade)" /></mask>
+      </defs>
+      <g mask="url(#cta-mask)">
+        <use href="#cta-curve" fill="none" stroke="rgb(255 255 255 / 0.12)" stroke-dasharray="2 6" />
+        <text class="curve-text">
+          <textPath href="#cta-curve" startOffset="0%">
+            {line}
+            <animate attributeName="startOffset" from="0%" to="-100%" dur="60s" repeatCount="indefinite" />
+          </textPath>
+        </text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="container-site relative z-10 -mt-6 flex flex-wrap justify-center gap-3" data-reveal style="--reveal-delay:200">
+    <a href={primaryCta.href} class="btn btn-light">{primaryCta.label}<Icon name="ArrowRight" size={16} /></a>
+    <a href="#duvidas" class="btn btn-ghost-dark">Ver dúvidas</a>
+  </div>
+</section>
+
+<style>
+  .curve {
+    margin-top: 8px;
+    height: 170px;
+  }
+  .curve svg {
+    width: 100%;
+    height: 100%;
+  }
+  .curve-text {
+    fill: var(--color-brand-100);
+    font-size: 17px;
+    letter-spacing: 0.01em;
+  }
+  @media (max-width: 640px) {
+    .curve {
+      height: 140px;
+    }
+    .curve-text {
+      font-size: 28px;
+    }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '@/scripts/motion-prefs';
+  if (reducedMotion()) {
+    document.querySelectorAll<SVGSVGElement>('.curve svg').forEach((svg) => svg.pauseAnimations());
+  }
+</script>

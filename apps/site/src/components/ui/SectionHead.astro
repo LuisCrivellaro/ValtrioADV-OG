@@ -1,0 +1,20 @@
+---
+/**
+ * Cabeçalho de seção do Metrivo: selo, título à esquerda e apoio à direita
+ * separado por um filete vertical.
+ */
+import SectionBadge from './SectionBadge.astro';
+interface Props { n: string; label: string; title: string; aside?: string; id?: string }
+const { n, label, title, aside, id } = Astro.props;
+---
+<div class="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+  <div data-reveal>
+    <SectionBadge n={n} label={label} />
+    <h2 id={id} class="h-section mt-5 max-w-[16ch]">{title}</h2>
+  </div>
+  {aside && (
+    <p data-reveal style="--reveal-delay:120" class="max-w-[30ch] border-l border-line-strong pl-4 text-[15px] leading-6 text-muted md:mb-2">
+      {aside}
+    </p>
+  )}
+</div>

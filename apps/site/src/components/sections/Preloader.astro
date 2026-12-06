@@ -1,0 +1,75 @@
+---
+/*
+ * Preloader do Metrivo, encurtado: aparece só com JavaScript ativo, dura menos de 1 s
+ * e é pulado com movimento reduzido. Nunca bloqueia o conteúdo.
+ */
+import Logo from '@/components/ui/Logo.astro';
+---
+
+<div class="preloader" data-preloader role="status" aria-label="Carregando Valtrio ADV">
+  <div class="preloader-mark"><Logo tone="light" /></div>
+  <span class="preloader-bar" aria-hidden="true"><i></i></span>
+</div>
+
+<style>
+  .preloader {
+    display: none;
+  }
+  :global(.js) .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 20px;
+    background: var(--bg-night);
+    color: #fff;
+    transition: opacity 450ms ease, visibility 0s linear 450ms;
+  }
+  :global(.js) .preloader.is-done {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .preloader-mark {
+    animation: mark-in 500ms var(--ease-out-expo) both;
+  }
+  .preloader-bar {
+    width: 120px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.14);
+    overflow: hidden;
+  }
+  .preloader-bar i {
+    display: block;
+    height: 100%;
+    background: var(--color-glow);
+    transform-origin: left;
+    animation: bar 650ms var(--ease-out-quart) both;
+  }
+  @keyframes mark-in {
+    from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  }
+  @keyframes bar {
+    from { transform: scaleX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .preloader {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-preloader]');
+  if (el) {
+    const done = () => {
+      el.classList.add('is-done');
+      el.setAttribute('aria-hidden', 'true');
+      el.removeAttribute('role');
+    };
+    // Fecha logo após a barra encher, ou no máximo em 1,2 s, mesmo se algo atrasar.
+    window.setTimeout(done, 750);
+  }
+</script>

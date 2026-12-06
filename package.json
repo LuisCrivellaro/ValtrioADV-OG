@@ -1,0 +1,13 @@
+{
+  "name": "valtrio-adv",
+  "private": true,
+  "description": "Valtrio ADV — SaaS de operação jurídica para escritórios de advocacia.",
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @valtrio/site",
+    "build": "npm run build -w @valtrio/site",
+    "preview": "npm run preview -w @valtrio/site",
+    "check": "npm run check -w @valtrio/site"
+  },
+  "engines": { "node": ">=22.12" }
+}

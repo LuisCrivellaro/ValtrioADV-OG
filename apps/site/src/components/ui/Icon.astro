@@ -1,0 +1,43 @@
+---
+/**
+ * Ícone da biblioteca Lucide renderizado no servidor (SVG em linha, sem JS).
+ * Decorativo por padrão; passe `label` quando o ícone carregar significado sozinho.
+ */
+import * as lucide from 'lucide';
+
+type IconNode = [string, Record<string, string | number>][];
+
+interface Props {
+  name: string;
+  size?: number;
+  stroke?: number;
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 18, stroke = 1.75, label, class: className } = Astro.props;
+const node = (lucide as unknown as Record<string, IconNode | undefined>)[name];
+if (!node) throw new Error(`Ícone Lucide inexistente: ${name}`);
+
+const attrs = (a: Record<string, string | number>) =>
+  Object.entries(a).map(([k, v]) => `${k}="${String(v).replace(/"/g, '&quot;')}"`).join(' ');
+const inner = node.map(([tag, a]) => `<${tag} ${attrs(a)}/>`).join('');
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={stroke}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  set:html={inner}
+/>
