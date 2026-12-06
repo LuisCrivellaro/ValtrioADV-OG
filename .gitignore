@@ -14,6 +14,13 @@ dist/
 .vscode/*
 !.vscode/extensions.json
 
+# Next.js e Playwright (apps/web)
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+
 # Turborepo e Supabase local
 .turbo/
 packages/db/supabase/.branches/

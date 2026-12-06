@@ -1,6 +1,6 @@
 # Fundação (Fase 2)
 
-- **Status:** aprovada pelo dono em 06/12/2026, inclusive as propostas da seção 11. Banco e regras implementados; telas ainda não (ver seção 12).
+- **Status:** aprovada pelo dono em 06/12/2026, inclusive as propostas da seção 11. Banco, regras e telas implementados no ambiente local; homologação e acessibilidade pendentes (ver seção 12).
 - **Data:** 06/12/2026
 - **Base:** decisões [0001](../decisoes/0001-stack-do-produto.md) a [0006](../decisoes/0006-provedor-e-custo-de-ia.md) e as escolhas do dono de 06/12/2026 registradas na [seção 11 do CLAUDE.md](../../CLAUDE.md#11-decisões-confirmadas).
 
@@ -236,19 +236,35 @@ Aprovados junto com a especificação; podem mudar depois sem afetar o resto:
 Atualizado em 06/12/2026.
 
 **Feito (banco e regras)**
-- `packages/dominio`: papéis, matriz de permissões e regras de equipe, convites e filiais, em TypeScript puro.
-- `packages/db`: migrações em `supabase/migrations` com todas as tabelas da seção 3, RLS em todas elas, privilégios fechados por padrão (o navegador só lê; alterações só por funções) e as funções dos fluxos F1, F2, F3, F5, F6, F7 e F9 e da redefinição do segundo fator (F4).
+- `packages/dominio`: papéis, matriz de permissões e regras de equipe, convites, filiais e códigos de recuperação, em TypeScript puro.
+- `packages/db`: migrações em `supabase/migrations` com todas as tabelas da seção 3, RLS em todas elas, privilégios fechados por padrão (o navegador só lê; alterações só por funções) e as funções dos fluxos F1 a F9.
 - Cada função confere a permissão no banco, aplica as regras da seção 7 e grava o evento de auditoria na mesma transação. Recusas voltam como `{ ok: false, motivo, mensagem }` e ficam no log como "negado".
-- Testes: regras do domínio (Vitest) e banco contra o Supabase local, cobrindo isolamento entre escritórios, segundo fator, escritório ativo, escrita direta bloqueada, papéis, último administrador, convites, filiais, configurações, log de auditoria e área da plataforma. Um teste de contrato garante que a matriz do banco é igual à do domínio.
+- Testes: regras do domínio (Vitest) e banco contra o Supabase local, cobrindo isolamento entre escritórios, segundo fator, escritório ativo, escrita direta bloqueada, papéis, último administrador, convites, filiais, configurações, log de auditoria, área da plataforma e Minha conta. Um teste de contrato garante que a matriz do banco é igual à do domínio.
+
+**Feito (telas, `apps/web`)**
+- Entrada (F3): e-mail e senha, depois o código do autenticador. Sem autenticador confirmado, a única tela é a de configurar (código QR e chave para digitar). Depois de confirmar, a pessoa gera os códigos de recuperação, mostrados uma vez.
+- Autenticador perdido (F4): código de recuperação apaga o autenticador e leva a configurar outro. Senha esquecida: link por e-mail (serviço do Supabase), troca de senha só depois do segundo fator.
+- Convite (F2): o link mostra escritório, e-mail e papéis; cria a conta (com o e-mail do convite, nunca do formulário) ou pede para entrar; sessão com outro e-mail é recusada com a opção de sair.
+- Escolher e trocar de escritório (F3), com estado suspenso visível.
+- Configurações: Escritório (dados, fuso, feriados locais), Equipe (membros, convites pendentes com reenviar e cancelar, convidar, e uma página por membro para papéis, filiais, desativar ou reativar e redefinir o segundo fator), Filiais e Log de auditoria (filtros por período, pessoa, ação e resultado; horários no fuso do escritório).
+- Minha conta (F8): nome, inscrições na OAB, senha, troca de autenticador (pede o código do atual), códigos de recuperação novos, encerrar outras sessões, lista de escritórios.
+- Plataforma (F9): lista, criar escritório com convite, suspender com motivo, reativar, reenviar o convite do primeiro Administrador.
+- E-mail de convite por adaptador (`src/lib/email`): Mailpit no ambiente local e Resend em homologação e produção. A tela diz "não foi enviado", com o motivo, quando o provedor não confirma (R-HON-1).
+- Teste de contraste das cores do tema (`packages/ui/test`) e teste de ponta a ponta com Playwright (`apps/web/e2e`): operador cria escritório, Administrador aceita o convite e configura o autenticador, sai e entra de novo, convida uma pessoa e confere o log.
 
 **Escolhas de implementação** (dentro do que a especificação permite)
 - O escritório ativo fica gravado na conta (`contas.escritorio_ativo_id`) e é trocado só pela função `escolher_escritorio`, que confere o vínculo. Trocar de escritório numa aba vale para as outras abas da mesma conta.
-- Senha local com mínimo de 10 caracteres, com letras e números (configuração do Supabase local; a de homologação e produção segue a mesma regra).
+- Senha com mínimo de 10 caracteres, com letras e números.
 - O segundo fator é conferido pelo nível de autenticação da sessão (AAL2 do Supabase) dentro das políticas RLS.
+- Os códigos de recuperação são do próprio Valtrio (o Supabase não tem): 10 códigos de 10 caracteres, guardados só como resumo SHA-256.
+- O token do convite é gerado pelo servidor do app, vai só no e-mail e o banco guarda o resumo (R-CON-2). O link do convite fica na URL, por isso o app manda `Referrer-Policy: no-referrer`.
+- A conta de quem aceita convite é criada pelo servidor com a chave secreta do Supabase (o cadastro aberto está desligado). É o único uso da chave secreta no app.
 
 **Falta**
-- `apps/web` (Next.js): telas da seção 9, login com segundo fator, geração do token de convite e envio de e-mail pelo Resend, recuperação de senha.
-- "Minha conta" (F8): nome, inscrições na OAB, troca de senha e de autenticador.
-- Registro no log das entradas com falha repetida e dos bloqueios (depende da camada de login).
-- Testes de ponta a ponta (Playwright) e de acessibilidade das telas; critérios de aceite 5 e 6.
+- Critério de aceite 5 em homologação: ambiente de homologação, Resend com domínio verificado e e-mail real de teste (depende do domínio do produto, CLAUDE.md, seção 12, item 2).
+- Critério de aceite 6: verificação de acessibilidade completa (leitor de tela e teclado em todas as telas). Já verificado: contraste do tema, ausência de rolagem horizontal em 375 e 1024 px nas telas principais.
+- E-mail de senha esquecida pelo nosso adaptador: hoje sai pelo serviço do Supabase. Em homologação, configurar o SMTP do Supabase com o Resend.
+- Registro no log das entradas com falha repetida e dos bloqueios. Hoje a entrada tem só o limite de tentativas do Supabase, sem evento no log.
+- Sessão encerrada não vale mais no app na hora, mas o token de acesso já emitido continua aceito pelo banco até vencer (1 hora). Na desativação de vínculo isso não importa (o RLS confere o vínculo); na redefinição do segundo fator, a pessoa pode manter acesso por até 1 hora. Proposta: conferir no banco se a sessão do token ainda existe.
+- Tempo de sessão da seção 11 (12 horas sem uso, segundo fator a cada 30 dias): depende de configuração do Supabase em homologação e produção.
 - Carga dos feriados nacionais (fonte a definir).
