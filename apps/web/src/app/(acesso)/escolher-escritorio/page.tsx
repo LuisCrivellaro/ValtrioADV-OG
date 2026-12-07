@@ -57,7 +57,7 @@ export default async function EscolherEscritorio({ searchParams }: { searchParam
                 </span>
               </div>
               {o.estado === 'ativo' ? (
-                <FormAcao acao={escolherEscritorio} rotulo={o.atual ? 'Continuar' : 'Entrar'} rotuloPendente="Abrindo…" tamanho="sm" variante={o.atual ? 'outline' : 'default'}>
+                <FormAcao acao={escolherEscritorio} rotulo={o.atual ? 'Continuar' : 'Entrar'} rotuloAcessivel={`${o.atual ? 'Continuar' : 'Entrar'} em ${o.nome}`} rotuloPendente="Abrindo…" tamanho="sm" variante={o.atual ? 'outline' : 'default'}>
                   <input type="hidden" name="escritorio" value={o.escritorio_id} />
                 </FormAcao>
               ) : (

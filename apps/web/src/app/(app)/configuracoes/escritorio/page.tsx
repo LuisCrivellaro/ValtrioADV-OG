@@ -62,7 +62,7 @@ export default async function PaginaEscritorio() {
       <Secao id="dados" titulo="Dados do escritório">
         {!podeDados ? <SoLeitura>Você pode consultar estes dados. Para alterar, é preciso ser Administrador ou Advogado responsável.</SoLeitura> : null}
         <FormAcao acao={salvarDadosDoEscritorio} rotulo="Salvar dados" rotuloPendente="Salvando…" semBotao={!podeDados}>
-          <fieldset disabled={!podeDados} className="grid gap-4 sm:grid-cols-2">
+          <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="sr-only">Dados do escritório</legend>
             {campos.map((c) => (
               <Campo
@@ -74,6 +74,7 @@ export default async function PaginaEscritorio() {
                 ajuda={c.ajuda}
                 className={c.largo ? 'sm:col-span-2' : undefined}
                 inputMode={c.nome === 'cnpj' ? 'numeric' : undefined}
+                readOnly={!podeDados}
               />
             ))}
           </fieldset>
@@ -113,7 +114,7 @@ export default async function PaginaEscritorio() {
                   </span>
                 </div>
                 {podePreferencias ? (
-                  <FormAcao acao={removerFeriado} rotulo="Remover" rotuloPendente="Removendo…" variante="ghost" tamanho="sm">
+                  <FormAcao acao={removerFeriado} rotulo="Remover" rotuloAcessivel={`Remover feriado ${f.nome}`} rotuloPendente="Removendo…" variante="ghost" tamanho="sm">
                     <input type="hidden" name="feriado" value={f.id} />
                   </FormAcao>
                 ) : null}

@@ -77,11 +77,11 @@ export default async function PaginaEquipe() {
                     {m.email ? <span className="[overflow-wrap:anywhere] text-[12px] text-muted-foreground">{m.email}</span> : null}
                   </div>
                   <span>
-                    <span className="text-[12px] text-muted-foreground md:hidden">Papéis: </span>
+                    <span className="text-[12px] text-muted-foreground md:sr-only">Papéis: </span>
                     {nomesDosPapeis(m.papeis) || '—'}
                   </span>
                   <span className="text-muted-foreground">
-                    <span className="text-[12px] md:hidden">Filiais: </span>
+                    <span className="text-[12px] md:sr-only">Filiais: </span>
                     {m.filiais.length ? m.filiais.map((f) => nomeFilial.get(f) ?? '?').join(', ') : 'Todas'}
                     {m.restrito_a_filiais ? <span className="block text-[12px]">Restrito às filiais</span> : null}
                   </span>
@@ -124,10 +124,10 @@ export default async function PaginaEquipe() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         {vencido ? <Carimbo tom="alerta">Vencido</Carimbo> : <Carimbo tom="aguardando">Aguardando</Carimbo>}
-                        <FormAcao acao={reenviarConvite} rotulo="Reenviar" rotuloPendente="Reenviando…" variante="outline" tamanho="sm">
+                        <FormAcao acao={reenviarConvite} rotulo="Reenviar" rotuloAcessivel={`Reenviar convite para ${c.email}`} rotuloPendente="Reenviando…" variante="outline" tamanho="sm">
                           <input type="hidden" name="convite" value={c.id} />
                         </FormAcao>
-                        <FormAcao acao={revogarConvite} rotulo="Cancelar convite" rotuloPendente="Cancelando…" variante="ghost" tamanho="sm">
+                        <FormAcao acao={revogarConvite} rotulo="Cancelar convite" rotuloAcessivel={`Cancelar convite para ${c.email}`} rotuloPendente="Cancelando…" variante="ghost" tamanho="sm">
                           <input type="hidden" name="convite" value={c.id} />
                         </FormAcao>
                       </div>

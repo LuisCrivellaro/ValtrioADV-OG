@@ -21,7 +21,7 @@ export default async function CodigosDeRecuperacao({ searchParams }: { searchPar
       <GerarCodigos proximo={proximo} substitui={jaTem} rotulo="Gerar meus códigos" />
       <p className="mt-6 border-t border-border pt-4 text-[13px] text-muted-foreground">
         Prefere fazer isso depois?{' '}
-        <Link href={proximo} className="text-destaque-texto underline-offset-4 hover:underline">
+        <Link href={proximo} className="text-destaque-texto underline underline-offset-4">
           Pular por enquanto
         </Link>
         . Sem códigos, só um Administrador do escritório pode liberar seu acesso se o celular se perder.

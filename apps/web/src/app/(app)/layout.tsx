@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowLeftRight, Menu } from 'lucide-react';
 import { BotaoSair } from '@/components/botao-sair';
 import { Marca } from '@/components/marca';
+import { MenuCelular } from '@/components/menu-celular';
 import { Navegacao, type GrupoMenu } from '@/components/navegacao';
 import { exigirSegundoFator, pode } from '@/lib/sessao';
 
@@ -63,7 +64,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
 
       {/* Celular: menu recolhível, sem JavaScript */}
       <header className="sticky top-0 z-40 border-b border-border bg-background md:hidden">
-        <details className="group">
+        <MenuCelular>
           <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden">
             <Marca />
             <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -76,7 +77,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
             <Navegacao grupos={grupos} />
             {pessoa}
           </div>
-        </details>
+        </MenuCelular>
       </header>
 
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border bg-card px-3 py-5 md:flex">

@@ -31,9 +31,9 @@ export default async function PaginaFiliais() {
             {filiais.map((f) => (
               <li key={f.id} className="grid gap-3 py-3 sm:grid-cols-[1fr_auto] sm:items-end">
                 {f.estado === 'ativa' ? (
-                  <FormAcao acao={renomearFilial} rotulo="Renomear" rotuloPendente="Salvando…" variante="outline" tamanho="sm" className="sm:grid-cols-[minmax(0,20rem)_1fr] sm:items-end">
+                  <FormAcao acao={renomearFilial} rotulo="Renomear" rotuloAcessivel={`Renomear filial ${f.nome}`} rotuloPendente="Salvando…" variante="outline" tamanho="sm" className="sm:grid-cols-[minmax(0,20rem)_1fr] sm:items-end">
                     <input type="hidden" name="filial" value={f.id} />
-                    <Campo rotulo="Nome" name="nome" defaultValue={f.nome} required maxLength={80} />
+                    <Campo rotulo="Nome" aria-label={`Nome da filial ${f.nome}`} name="nome" defaultValue={f.nome} required maxLength={80} />
                   </FormAcao>
                 ) : (
                   <div className="flex items-center gap-3 text-sm">
@@ -42,7 +42,7 @@ export default async function PaginaFiliais() {
                   </div>
                 )}
                 {f.estado === 'ativa' ? (
-                  <FormAcao acao={arquivarFilial} rotulo="Arquivar" rotuloPendente="Arquivando…" variante="ghost" tamanho="sm">
+                  <FormAcao acao={arquivarFilial} rotulo="Arquivar" rotuloAcessivel={`Arquivar filial ${f.nome}`} rotuloPendente="Arquivando…" variante="ghost" tamanho="sm">
                     <input type="hidden" name="filial" value={f.id} />
                   </FormAcao>
                 ) : null}
@@ -54,7 +54,7 @@ export default async function PaginaFiliais() {
 
       <Secao id="nova" titulo="Nova filial">
         <FormAcao acao={criarFilial} rotulo="Criar filial" rotuloPendente="Criando…" limparAoConcluir>
-          <Campo rotulo="Nome" name="nome" required maxLength={80} placeholder="Centro" className="max-w-sm" />
+          <Campo rotulo="Nome" aria-label="Nome da nova filial" name="nome" required maxLength={80} placeholder="Centro" className="max-w-sm" />
         </FormAcao>
       </Secao>
     </div>

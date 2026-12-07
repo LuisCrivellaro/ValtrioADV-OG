@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { generateSync } from 'otplib';
+import { auditar } from './acessibilidade';
 
 const MAILPIT = 'http://127.0.0.1:54324';
 
@@ -24,16 +25,19 @@ export async function entrar(page: Page, email: string, senha: string) {
 }
 
 /** Configura o autenticador na tela atual e devolve o segredo e os códigos de recuperação. */
-export async function configurarAutenticador(page: Page): Promise<{ segredo: string; codigos: string[] }> {
+export async function configurarAutenticador(page: Page, verificar = false): Promise<{ segredo: string; codigos: string[] }> {
   await expect(page.getByRole('heading', { name: 'Configurar autenticador' })).toBeVisible();
+  if (verificar) await auditar(page, 'Configurar autenticador');
   await page.getByText('Não consigo ler o código').click();
   const segredo = (await page.locator('details code').innerText()).trim();
   await page.getByLabel(/Digite o código de 6 dígitos/).fill(await codigoTotp(segredo));
   await page.getByRole('button', { name: 'Confirmar autenticador' }).click();
   await expect(page.getByRole('heading', { name: 'Códigos de recuperação' })).toBeVisible();
+  if (verificar) await auditar(page, 'Códigos de recuperação');
   await page.getByRole('button', { name: 'Gerar meus códigos' }).click();
   const lista = page.getByRole('list', { name: 'Códigos de recuperação' });
   await expect(lista).toBeVisible();
+  if (verificar) await auditar(page, 'Códigos de recuperação gerados');
   const codigos = await lista.getByRole('listitem').allInnerTexts();
   expect(codigos).toHaveLength(10);
   await page.getByLabel('Guardei os códigos num lugar seguro.').check();

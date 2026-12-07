@@ -23,6 +23,7 @@ export function FormAcao({
   className,
   rodape,
   semBotao = false,
+  rotuloAcessivel,
 }: {
   acao: Acao;
   rotulo: string;
@@ -35,6 +36,11 @@ export function FormAcao({
   rodape?: React.ReactNode;
   /** Só leitura: mostra os campos sem o botão de enviar. */
   semBotao?: boolean;
+  /**
+   * Nome do botão para leitor de tela quando o rótulo visível se repete na tela
+   * (por exemplo, "Remover feriado Carnaval"). Deve começar pelo rótulo visível.
+   */
+  rotuloAcessivel?: string;
 }) {
   const [estado, executar, pendente] = useActionState(acao, null);
   const form = useRef<HTMLFormElement>(null);
@@ -47,7 +53,7 @@ export function FormAcao({
     <form ref={form} action={executar} className={cn('grid gap-3', className)}>
       {children}
       <div className={cn('flex flex-wrap items-center gap-3', semBotao && 'hidden')}>
-        <Button type="submit" variant={variante} size={tamanho} disabled={pendente}>
+        <Button type="submit" variant={variante} size={tamanho} disabled={pendente} aria-label={pendente ? undefined : rotuloAcessivel}>
           {pendente ? rotuloPendente : rotulo}
         </Button>
         {rodape}

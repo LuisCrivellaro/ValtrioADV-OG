@@ -48,21 +48,23 @@ export default async function Plataforma() {
                 </div>
                 <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
                   {e.membros_ativos === 0 ? (
-                    <FormAcao acao={reenviarConviteDoAdministrador} rotulo="Reenviar convite do Administrador" rotuloPendente="Reenviando…" variante="outline" tamanho="sm">
+                    <FormAcao acao={reenviarConviteDoAdministrador} rotulo="Reenviar convite do Administrador" rotuloAcessivel={`Reenviar convite do Administrador de ${e.nome}`} rotuloPendente="Reenviando…" variante="outline" tamanho="sm">
                       <input type="hidden" name="escritorio" value={e.escritorio_id} />
                       <input type="hidden" name="nome" value={e.nome} />
                     </FormAcao>
                   ) : null}
                   {e.estado === 'ativo' ? (
                     <details className="text-sm">
-                      <summary className="cursor-pointer text-destaque-texto">Suspender…</summary>
+                      <summary className="cursor-pointer text-destaque-texto">
+                        Suspender<span className="sr-only"> {e.nome}</span>…
+                      </summary>
                       <FormAcao acao={suspenderEscritorio} rotulo="Suspender escritório" rotuloPendente="Suspendendo…" variante="destructive" tamanho="sm" className="mt-3 max-w-md">
                         <input type="hidden" name="escritorio" value={e.escritorio_id} />
                         <Campo rotulo="Motivo" name="motivo" required minLength={3} maxLength={300} ajuda="Fica no log da plataforma e do escritório." />
                       </FormAcao>
                     </details>
                   ) : (
-                    <FormAcao acao={reativarEscritorio} rotulo="Reativar escritório" rotuloPendente="Reativando…" variante="outline" tamanho="sm">
+                    <FormAcao acao={reativarEscritorio} rotulo="Reativar escritório" rotuloAcessivel={`Reativar escritório ${e.nome}`} rotuloPendente="Reativando…" variante="outline" tamanho="sm">
                       <input type="hidden" name="escritorio" value={e.escritorio_id} />
                     </FormAcao>
                   )}

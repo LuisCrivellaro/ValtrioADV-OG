@@ -62,7 +62,7 @@ export default async function MinhaConta() {
                   </span>
                   <span className="ml-2 text-[12px] text-muted-foreground">{i.tipo === 'principal' ? 'Principal' : 'Suplementar'}</span>
                 </span>
-                <FormAcao acao={removerInscricaoOab} rotulo="Remover" rotuloPendente="Removendo…" variante="ghost" tamanho="sm">
+                <FormAcao acao={removerInscricaoOab} rotulo="Remover" rotuloAcessivel={`Remover inscrição OAB/${i.uf} ${i.numero}`} rotuloPendente="Removendo…" variante="ghost" tamanho="sm">
                   <input type="hidden" name="inscricao" value={i.id} />
                 </FormAcao>
               </li>

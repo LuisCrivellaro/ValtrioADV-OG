@@ -1,6 +1,6 @@
 # Fundação (Fase 2)
 
-- **Status:** aprovada pelo dono em 06/12/2026, inclusive as propostas da seção 11. Banco, regras e telas implementados no ambiente local; homologação e acessibilidade pendentes (ver seção 12).
+- **Status:** aprovada pelo dono em 06/12/2026, inclusive as propostas da seção 11. Banco, regras e telas implementados no ambiente local, com a verificação automática de acessibilidade passando; homologação e o teste com leitor de tela de verdade pendentes (ver seção 12).
 - **Data:** 06/12/2026
 - **Base:** decisões [0001](../decisoes/0001-stack-do-produto.md) a [0006](../decisoes/0006-provedor-e-custo-de-ia.md) e as escolhas do dono de 06/12/2026 registradas na [seção 11 do CLAUDE.md](../../CLAUDE.md#11-decisões-confirmadas).
 
@@ -233,7 +233,7 @@ Aprovados junto com a especificação; podem mudar depois sem afetar o resto:
 
 ## 12. Estado da implementação
 
-Atualizado em 06/12/2026.
+Atualizado em 07/12/2026.
 
 **Feito (banco e regras)**
 - `packages/dominio`: papéis, matriz de permissões e regras de equipe, convites, filiais e códigos de recuperação, em TypeScript puro.
@@ -250,7 +250,9 @@ Atualizado em 06/12/2026.
 - Minha conta (F8): nome, inscrições na OAB, senha, troca de autenticador (pede o código do atual), códigos de recuperação novos, encerrar outras sessões, lista de escritórios.
 - Plataforma (F9): lista, criar escritório com convite, suspender com motivo, reativar, reenviar o convite do primeiro Administrador.
 - E-mail de convite por adaptador (`src/lib/email`): Mailpit no ambiente local e Resend em homologação e produção. A tela diz "não foi enviado", com o motivo, quando o provedor não confirma (R-HON-1).
-- Teste de contraste das cores do tema (`packages/ui/test`) e teste de ponta a ponta com Playwright (`apps/web/e2e`): operador cria escritório, Administrador aceita o convite e configura o autenticador, sai e entra de novo, convida uma pessoa e confere o log.
+- Teste de contraste das cores do tema (`packages/ui/test`) e teste de ponta a ponta com Playwright (`apps/web/e2e`): operador cria escritório, Administrador aceita o convite e configura o autenticador, sai e entra de novo, cria uma filial, convida uma pessoa, confere o log, e a pessoa convidada entra para ser gerenciada.
+- Verificação de acessibilidade (critério 6) dentro do teste de ponta a ponta (`apps/web/e2e/acessibilidade.ts`), sem dependência nova. Cada tela da seção 9 é conferida em 390 e 1440 px: idioma, título da página, uma região principal e um `h1`; nome acessível em campos, botões, links e imagens; ids sem repetição; texto com no mínimo 12 px e contraste de 4,5:1 sobre o fundo real; nenhuma rolagem horizontal; e o percurso inteiro com Tab, em que cada parada precisa estar visível e ter indicador de foco com contraste de 3:1. O menu do celular também é conferido aberto, fechando com Esc (o foco volta ao botão) e ao escolher uma página.
+- Correções de acessibilidade de 07/12/2026: o anel de foco de botões, campos e seletores passou de 50% de opacidade (2,9:1 sobre o cartão) para a cor de foco sólida (7,9:1); botões repetidos numa mesma tela dizem a que se referem para o leitor de tela ("Remover feriado Carnaval", "Arquivar filial Centro", "Reenviar convite para…"), sempre começando pelo texto visível; os rótulos "Papéis" e "Filiais" da Equipe são lidos também no desktop; o link dentro de texto em Códigos de recuperação é sublinhado; dados do escritório em modo só leitura aparecem legíveis (campo somente leitura) em vez de desativados a 50%; o menu do celular fecha ao trocar de página e com Esc.
 
 **Escolhas de implementação** (dentro do que a especificação permite)
 - O escritório ativo fica gravado na conta (`contas.escritorio_ativo_id`) e é trocado só pela função `escolher_escritorio`, que confere o vínculo. Trocar de escritório numa aba vale para as outras abas da mesma conta.
@@ -262,7 +264,7 @@ Atualizado em 06/12/2026.
 
 **Falta**
 - Critério de aceite 5 em homologação: ambiente de homologação, Resend com domínio verificado e e-mail real de teste (depende do domínio do produto, CLAUDE.md, seção 12, item 2).
-- Critério de aceite 6: verificação de acessibilidade completa (leitor de tela e teclado em todas as telas). Já verificado: contraste do tema, ausência de rolagem horizontal em 375 e 1024 px nas telas principais.
+- Critério de aceite 6: a parte automática passa em todas as telas (ver "Feito"). Falta uma passada com leitor de tela de verdade (VoiceOver no macOS e no iPhone, NVDA no Windows) nos fluxos de entrada, convite e Equipe, para conferir a ordem de leitura e os anúncios das mensagens de resultado. Telas sem cobertura automática: Redefinir senha vinda do link do e-mail (a tela é a mesma de Nova senha, que é verificada) e Convite indisponível ou para outro e-mail.
 - E-mail de senha esquecida pelo nosso adaptador: hoje sai pelo serviço do Supabase. Em homologação, configurar o SMTP do Supabase com o Resend.
 - Registro no log das entradas com falha repetida e dos bloqueios. Hoje a entrada tem só o limite de tentativas do Supabase, sem evento no log.
 - Sessão encerrada não vale mais no app na hora, mas o token de acesso já emitido continua aceito pelo banco até vencer (1 hora). Na desativação de vínculo isso não importa (o RLS confere o vínculo); na redefinição do segundo fator, a pessoa pode manter acesso por até 1 hora. Proposta: conferir no banco se a sessão do token ainda existe.
