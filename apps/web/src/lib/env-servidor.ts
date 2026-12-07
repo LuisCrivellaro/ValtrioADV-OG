@@ -7,6 +7,14 @@ export const envServidor = {
     if (!v) throw new Error('Variável de ambiente ausente: SUPABASE_SECRET_KEY.');
     return v;
   },
+  /**
+   * Atalho só do ambiente local (`npm run local:sem-autenticador`): entra sem o autenticador.
+   * Só vale no `next dev` apontando para o Supabase local; em qualquer outro caso é falso.
+   */
+  semAutenticadorLocal:
+    process.env.NODE_ENV === 'development' &&
+    process.env.VALTRIO_LOCAL_SEM_AUTENTICADOR === '1' &&
+    /^http:\/\/(127\.0\.0\.1|localhost):54321\/?$/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''),
   appUrl: (process.env.APP_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
   email: {
     provedor: process.env.EMAIL_PROVEDOR ?? '',

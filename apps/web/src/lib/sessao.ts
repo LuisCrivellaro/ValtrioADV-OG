@@ -1,6 +1,7 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
 import type { Papel, Permissao } from '@valtrio/dominio';
+import { envServidor } from '@/lib/env-servidor';
 import { supabaseServidor, type ClienteSupabase } from '@/lib/supabase/servidor';
 
 export interface Contexto {
@@ -19,6 +20,8 @@ export async function etapaDeEntrada(supabase: ClienteSupabase): Promise<Etapa> 
   // getUser consulta o servidor de autenticação: sessão encerrada ou fator removido aparecem na hora.
   const { data: usuario } = await supabase.auth.getUser();
   if (!usuario.user) return 'sem_sessao';
+  // Só no ambiente local, quando desligado de propósito (o banco local também foi ajustado).
+  if (envServidor.semAutenticadorLocal) return 'pronto';
   const temFator = (usuario.user.factors ?? []).some((f) => f.factor_type === 'totp' && f.status === 'verified');
   if (!temFator) return 'configurar_autenticador';
   const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

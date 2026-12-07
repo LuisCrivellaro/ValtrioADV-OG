@@ -17,7 +17,9 @@
     "db:stop": "npm run stop -w @valtrio/db",
     "db:reset": "npm run reset -w @valtrio/db",
     "dev:web": "npm run dev -w @valtrio/web",
-    "e2e": "npm run e2e -w @valtrio/web"
+    "e2e": "npm run e2e -w @valtrio/web",
+    "local:sem-autenticador": "node packages/db/scripts/autenticador-local.mjs desligar",
+    "local:com-autenticador": "node packages/db/scripts/autenticador-local.mjs ligar"
   },
   "engines": {
     "node": ">=22.12"

@@ -180,7 +180,7 @@ Landing page:
 | `docs/design-system.md` | Paleta, mapeamento de cores do template, contraste e exceções. |
 | `docs/demonstracao-sistema.md` | Escopo, telas e regras da demonstração `/sistema`. |
 
-Comandos na raiz: `npm install`; `npm run dev` (landing, porta 4321); `npm run dev:web` (produto, porta 3000; precisa do Supabase local no ar e de `apps/web/.env.local`, copiado de `.env.example`); `npm run e2e` (teste de ponta a ponta do produto, com o Google Chrome instalado); `npm run build`; `npm run check` (tipos de todos os pacotes); `npm run db:start` (sobe o Supabase local; precisa do Docker aberto) e `npm run db:reset` (recria o banco a partir das migrações); `npm test` (domínio e banco; o banco precisa estar no ar).
+Comandos na raiz: `npm install`; `npm run dev` (landing, porta 4321); `npm run dev:web` (produto, porta 3000; precisa do Supabase local no ar e de `apps/web/.env.local`, copiado de `.env.example`); `npm run e2e` (teste de ponta a ponta do produto, com o Google Chrome instalado); `npm run build`; `npm run check` (tipos de todos os pacotes); `npm run db:start` (sobe o Supabase local; precisa do Docker aberto) e `npm run db:reset` (recria o banco a partir das migrações); `npm test` (domínio e banco; o banco precisa estar no ar). `npm run local:sem-autenticador` desliga a exigência do autenticador **só no ambiente local** (muda a função `privado.aal2()` no banco local, sem migração, e uma variável em `apps/web/.env.local`; o app só aceita com `next dev` e Supabase local) e `npm run local:com-autenticador` religa; os testes se recusam a rodar com ele desligado. Homologação e produção sempre exigem o segundo fator.
 
 ## 11. Decisões confirmadas
 
