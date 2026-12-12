@@ -18,7 +18,14 @@ const last = (c: (typeof conversations)[number]) => c.messages.filter((m) => m.f
 
 <section class="sx-view" data-view="atendimento" data-search-hint="Buscar conversa, cliente ou caso…" aria-labelledby="sx-atendimento-title" hidden>
   <ModuleHead id="atendimento" icon="MessagesSquare" title="Atendimento" lead="Conversas com clientes, a assistente virtual e o próximo passo de cada atendimento.">
-    <span class="sx-pill-stat"><span class="sx-live-dot" aria-hidden="true"></span>Assistente ativa em <b class="tabular">4</b> conversas</span>
+    <span class="sx-pill-stat" role="status">
+      <span class="sx-when-on inline-flex items-center gap-2"><span class="sx-live-dot" aria-hidden="true"></span>Assistente ativa em <b class="tabular">4</b> conversas</span>
+      <span class="sx-when-paused inline-flex items-center gap-2"><Icon name="CirclePause" size={15} />Assistente pausada</span>
+    </span>
+    <button type="button" class="sx-btn-soft sx-assist-toggle" data-assist-toggle aria-pressed="false">
+      <span class="sx-when-on inline-flex items-center gap-1.5"><Icon name="Pause" size={14} />Pausar assistente</span>
+      <span class="sx-when-paused inline-flex items-center gap-1.5"><Icon name="Play" size={14} />Retomar assistente</span>
+    </button>
   </ModuleHead>
 
   <div class="sx-chat" data-chat>
@@ -78,6 +85,12 @@ const last = (c: (typeof conversations)[number]) => c.messages.filter((m) => m.f
               </button>
             </div>
           </header>
+
+          <div class="sx-paused-banner sx-when-paused" role="note">
+            <span class="sx-paused-icon" aria-hidden="true"><Icon name="CirclePause" size={16} /></span>
+            <p class="min-w-0 flex-1 text-[13px] leading-[1.45]"><b class="font-medium">Assistente pausada em todas as conversas.</b> Nada é respondido automaticamente; mensagens novas ficam com a equipe.</p>
+            <button type="button" class="sx-link-btn" data-assist-toggle>Retomar<Icon name="Play" size={13} /></button>
+          </div>
 
           <div class="sx-next" role="note">
             <span class="sx-next-icon" aria-hidden="true"><Icon name="Lightbulb" size={15} /></span>

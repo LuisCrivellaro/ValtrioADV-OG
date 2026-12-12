@@ -85,11 +85,34 @@ const atendimento: Init = (root) => {
     const i = btns.findIndex((b) => b.dataset.modeBtn === mode);
     seg.style.setProperty('--i', String(Math.max(0, i)));
   }
+  // Pausa geral: nenhuma conversa recebe resposta automática. Os modos de cada conversa ficam
+  // guardados como estão e voltam ao retomar. Os botões estão no cabeçalho, na faixa e no menu lateral.
+  const html = document.documentElement;
+  const paused = () => html.hasAttribute('data-assist-paused');
+  const toggles = $$<HTMLButtonElement>('[data-assist-toggle]');
+  function setPaused(on: boolean) {
+    html.toggleAttribute('data-assist-paused', on);
+    toggles.forEach((b) => b.hasAttribute('aria-pressed') && b.setAttribute('aria-pressed', String(on)));
+    $$('[data-msgs] .sx-bubble--typing', root).forEach((el) => el.closest('li')?.remove());
+    if (on) {
+      toast('Assistente pausada em todas as conversas. Nada é respondido automaticamente até alguém retomar.');
+      audit('Pausou a assistente de atendimento em todas as conversas');
+    } else {
+      toast('Assistente retomada. Cada conversa volta ao modo que tinha antes da pausa.');
+      audit('Retomou a assistente de atendimento');
+    }
+  }
+  toggles.forEach((b) => b.addEventListener('click', () => setPaused(!paused())));
+
   root.addEventListener('click', (e) => {
     const t = e.target as Element;
     const modeBtn = t.closest<HTMLButtonElement>('[data-mode-btn]');
     if (modeBtn) {
       const seg = modeBtn.closest<HTMLElement>('[data-mode]')!;
+      if (paused()) {
+        toast('A assistente está pausada em todas as conversas. Retome para mudar o modo.');
+        return;
+      }
       if (seg.hasAttribute('data-taken')) {
         toast('A equipe assumiu esta conversa. Devolva à assistente para mudar o modo.');
         return;
@@ -109,7 +132,13 @@ const atendimento: Init = (root) => {
       $('[data-takeover-label]', take)!.textContent = taken ? 'Assumir conversa' : 'Devolver à assistente';
       if (taken) {
         setMode(seg, 'suggest');
-        addMsg(th.dataset.thread!, 'sistema', 'A assistente voltou a atender, no modo sugerir.');
+        addMsg(
+          th.dataset.thread!,
+          'sistema',
+          paused()
+            ? 'Conversa devolvida à assistente, no modo sugerir. Ela só volta a atender quando a pausa geral terminar.'
+            : 'A assistente voltou a atender, no modo sugerir.',
+        );
         audit(`Devolveu a conversa de ${nameOf()} à assistente`);
       } else {
         setMode(seg, 'off');
@@ -163,7 +192,8 @@ const atendimento: Init = (root) => {
     const id = convBtns[0]?.dataset.conv;
     if (!id) return;
     const seg = $<HTMLElement>('[data-mode]', thread(id));
-    if (!seg || seg.hasAttribute('data-taken') || $('[aria-checked="true"]', seg)?.getAttribute('data-mode-btn') === 'off') return;
+    const silent = () => !seg || paused() || seg.hasAttribute('data-taken') || $('[aria-checked="true"]', seg)?.getAttribute('data-mode-btn') === 'off';
+    if (silent()) return;
     const list = $('[data-msgs]', thread(id))!;
     const typing = document.createElement('li');
     typing.className = 'sx-msg sx-msg--assistente is-live';
@@ -172,6 +202,8 @@ const atendimento: Init = (root) => {
     if (id === active) scrollMsgs(true);
     await wait(1800);
     typing.remove();
+    // Se alguém pausou, assumiu ou desligou enquanto ela "digitava", a resposta não sai.
+    if (silent()) return;
     addMsg(id, 'assistente', 'Consegue, sim! Pode mandar a foto do RG por aqui. A equipe confere o documento antes de usar. Sobre a pensão, quem responde é a equipe do escritório.');
   }
 

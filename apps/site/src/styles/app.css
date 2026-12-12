@@ -1235,3 +1235,35 @@
     font-size: 28px;
   }
 }
+
+/* Botão de pausa geral na caixa da assistente (menu lateral) */
+.sx-assist-mini {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-base) var(--ease-out-expo);
+}
+.sx-assist-mini:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.sx-assist-mini:active {
+  transform: scale(0.95);
+}
+.sx-assist-mini:focus-visible {
+  outline: 2px solid var(--color-glow);
+  outline-offset: 2px;
+}
+html[data-assist-paused] .sx-assistant {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.18);
+  border-style: dashed;
+}

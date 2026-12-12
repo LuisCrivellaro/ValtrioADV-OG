@@ -30,7 +30,7 @@ Cada módulo do menu abre uma tela na mesma página, com endereço próprio (`/s
 
 | Módulo | O que a tela mostra | Interação na demonstração |
 |---|---|---|
-| Atendimento | Fila de conversas por urgência, com canal e etiqueta de área; conversa no estilo de aplicativo de mensagens; faixa de próximo passo; mensagens prontas; modo da assistente (desligada, sugerir, automática); documentos-base do cliente. | Trocar de conversa, mudar o modo da assistente, assumir a conversa (a assistente para), inserir mensagem pronta e "enviar", que só aparece como não enviada. |
+| Atendimento | Fila de conversas por urgência, com canal e etiqueta de área; conversa no estilo de aplicativo de mensagens, com fundo de rabiscos próprios em traço claro (`src/assets/fundo-conversa.svg`); faixa de próximo passo; mensagens prontas; modo da assistente (desligada, sugerir, automática); documentos-base do cliente; pausa geral da assistente, no canto superior direito da tela e na caixa da assistente do menu lateral. | Trocar de conversa, mudar o modo da assistente, assumir a conversa (a assistente para), inserir mensagem pronta e "enviar", que só aparece como não enviada. Pausar a assistente em todas as conversas de uma vez: nenhuma resposta automática sai, os modos ficam travados, uma faixa avisa a pausa na conversa e o menu lateral mostra "Assistente pausada". Retomar devolve cada conversa ao modo que tinha antes. As duas ações entram no log de auditoria. |
 | Clientes | Lista com busca por nome, CPF mascarado, telefone e caso; ficha com dados, casos, documentos e histórico. | Escolher um cliente abre a ficha. |
 | Produção | Checklist de documentos do caso, pastas por estágio com cópias PDF, aviso de originais preservados, minuta com marcadores no lugar de dados que faltam. | Aprovar a checklist libera o botão manual "Iniciar produção", que escreve a minuta como rascunho. Exportar DOCX ou PDF só avisa que é simulação. |
 | Aprovações | Fila de minutas, checklists e respostas processuais por advogado, com prazo, responsável e versão; pendências por advogado. | Aprovar (com selo animado), pedir correção ou recusar. A decisão fica presa à versão mostrada. |
@@ -51,6 +51,7 @@ Os papéis mostrados em Configurações seguem os papéis padrão decididos em [
 - **Produção começa pela mão de alguém.** "Iniciar produção" só libera depois da checklist aprovada, e a minuta sai como rascunho, com marcadores onde falta dado.
 - **Protocolo sem recibo não é sucesso.** A confirmação do advogado é em dois passos e termina em "Aguardando o recibo do tribunal".
 - **Originais nunca alterados.** As pastas trabalham sobre cópias, e o contrato com o cliente fica fora do pacote do juízo.
+- **Parar a assistente é sempre possível.** A equipe pode pausar a assistente numa conversa (assumir) ou em todas de uma vez (pausa geral). Pausar é imediato e não pede confirmação, porque parar é o lado seguro; enquanto durar a pausa, nada é respondido automaticamente.
 - **Campos obrigatórios bloqueiam o envio.** Mensagem pronta com campo a preencher (por exemplo, `{data_e_hora}`) não pode ser enviada até ele ser completado.
 - **Log de auditoria.** As ações feitas nas telas entram no log de Configurações durante a visita, com quem, ação e resultado.
 - **Estado nunca só por cor:** selos sempre com texto.
