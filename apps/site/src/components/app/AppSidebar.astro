@@ -57,13 +57,23 @@ import { navModules, navConfig, office } from '@/content/sistema';
   </nav>
 
   <div class="sx-assistant" data-enter style="--d:620">
-    <p class="flex items-center gap-2 text-[12px] font-medium text-brand-100">
-      <span class="sx-live-dot" aria-hidden="true"></span>Assistente ativa
+    <p class="text-[12px] font-medium text-brand-100" role="status">
+      <span class="sx-when-on inline-flex items-center gap-2"><span class="sx-live-dot" aria-hidden="true"></span>Assistente ativa</span>
+      <span class="sx-when-paused inline-flex items-center gap-1.5"><Icon name="CirclePause" size={14} />Assistente pausada</span>
     </p>
-    <p class="mt-1.5 text-[12px] leading-[1.45] text-white/75">
+    <p class="sx-when-on mt-1.5 text-[12px] leading-[1.45] text-white/75">
       6 conversas respondidas fora do expediente. 1 precisa de você.
     </p>
-    <p class="sx-typing mt-2" aria-hidden="true"><i></i><i></i><i></i><span>respondendo Bruna T.</span></p>
+    <p class="sx-when-paused mt-1.5 text-[12px] leading-[1.45] text-white/75">
+      Nenhuma resposta automática sai. Mensagens novas ficam com a equipe.
+    </p>
+    <div class="mt-2 flex min-h-7 items-center gap-2">
+      <p class="sx-typing sx-when-on min-w-0 flex-1" aria-hidden="true"><i></i><i></i><i></i><span class="truncate">respondendo Bruna T.</span></p>
+      <button type="button" class="sx-assist-mini ml-auto" data-assist-toggle aria-pressed="false">
+        <span class="sx-when-on inline-flex items-center gap-1"><Icon name="Pause" size={12} />Pausar</span>
+        <span class="sx-when-paused inline-flex items-center gap-1"><Icon name="Play" size={12} />Retomar assistente</span>
+      </button>
+    </div>
   </div>
 
   <div class="mt-3 flex items-center gap-3 rounded-xl px-2 py-2">

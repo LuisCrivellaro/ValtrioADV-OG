@@ -805,6 +805,10 @@
   padding: 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Rabiscos em mosaico atrás das mensagens; acompanham a rolagem. */
+  background: #eef1f6 url('../assets/fundo-conversa.svg') repeat;
+  background-size: 280px 280px;
+  background-attachment: local;
 }
 .sx-msg {
   display: flex;
@@ -2226,4 +2230,58 @@
     flex-direction: column;
     gap: 2px;
   }
+}
+
+/* Pausa geral da assistente --------------------------------------------------
+   O estado fica em <html data-assist-paused>. Cada controle tem duas versões
+   (.sx-when-on e .sx-when-paused); só a do estado atual aparece. */
+html:not([data-assist-paused]) .sx-when-paused,
+html[data-assist-paused] .sx-when-on {
+  display: none !important;
+}
+html[data-assist-paused] .sx-pill-stat {
+  color: var(--color-ink);
+  background: #fff;
+  border-color: var(--color-line-strong);
+}
+.sx-assist-toggle[aria-pressed='true'] {
+  color: #fff;
+  background: var(--color-accent);
+}
+.sx-assist-toggle[aria-pressed='true']:hover {
+  background: var(--color-brand-700);
+}
+.sx-paused-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 12px 16px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--color-ink);
+  background: #fff;
+  border: 1px dashed var(--color-line-strong);
+  animation: sx-card-in 400ms var(--ease-out-expo) both;
+}
+.sx-paused-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--color-ink-2);
+}
+/* Com a pausa, os modos ficam travados (a escolha de cada conversa fica guardada). */
+html[data-assist-paused] .sx-seg {
+  opacity: 0.6;
+}
+html[data-assist-paused] .sx-seg-pill {
+  background: var(--color-ink-2);
+  box-shadow: none;
+}
+html[data-assist-paused] .sx-seg button {
+  cursor: not-allowed;
 }
